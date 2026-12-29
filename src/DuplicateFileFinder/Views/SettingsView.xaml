@@ -50,8 +50,8 @@
                     <controls:Icon Geometry="{StaticResource IcoGearFill}" Width="24" Height="24" Foreground="White"/>
                 </Border>
                 <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                    <TextBlock Text="Appearance, scanning, similarity and cleaning options. Changes are saved automatically." Style="{StaticResource PageSubtitle}"/>
+                    <TextBlock Text="{Binding [SettingsTitle], Source={StaticResource Localization}}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBlock Text="{Binding [SettingsSubtitle], Source={StaticResource Localization}}" Style="{StaticResource PageSubtitle}"/>
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -62,8 +62,8 @@
                 <!-- Appearance -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Appearance" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Text="Choose a theme. System follows the Windows light/dark setting." Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding [AppearanceTitle], Source={StaticResource Localization}}" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{Binding [AppearanceHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
                         <UniformGrid Columns="3" Margin="0,14,0,0">
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="ThemeChoice" Margin="0,0,5,0"
                                          IsChecked="{Binding Settings.Theme, Converter={StaticResource EnumMatch}, ConverterParameter=Light, Mode=OneWay}"
@@ -73,8 +73,8 @@
                                         <Border Height="8" VerticalAlignment="Top" CornerRadius="5,5,0,0" Background="#D8E7FC"/>
                                     </Border>
                                     <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Light" Style="{StaticResource OptionTitle}"/>
-                                        <TextBlock Text="Bright and clean" Style="{StaticResource Hint}" FontSize="11.5"/>
+                                        <TextBlock Text="{Binding [ThemeLight], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                        <TextBlock Text="{Binding [ThemeLightHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5"/>
                                     </StackPanel>
                                 </StackPanel>
                             </RadioButton>
@@ -86,8 +86,8 @@
                                         <Border Height="8" VerticalAlignment="Top" CornerRadius="5,5,0,0" Background="#2B3D55"/>
                                     </Border>
                                     <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Dark" Style="{StaticResource OptionTitle}"/>
-                                        <TextBlock Text="Easy on the eyes" Style="{StaticResource Hint}" FontSize="11.5"/>
+                                        <TextBlock Text="{Binding [ThemeDark], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                        <TextBlock Text="{Binding [ThemeDarkHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5"/>
                                     </StackPanel>
                                 </StackPanel>
                             </RadioButton>
@@ -104,58 +104,73 @@
                                         </Border.Background>
                                     </Border>
                                     <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="System" Style="{StaticResource OptionTitle}"/>
-                                        <TextBlock Text="Match Windows" Style="{StaticResource Hint}" FontSize="11.5"/>
+                                        <TextBlock Text="{Binding [ThemeSystem], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                        <TextBlock Text="{Binding [ThemeSystemHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5"/>
                                     </StackPanel>
                                 </StackPanel>
                             </RadioButton>
                         </UniformGrid>
                         <TextBlock Text="{Binding ThemeDescription}" Style="{StaticResource Hint}" Margin="2,11,0,0" FontSize="12"/>
+
+                        <Border Height="1" Background="{DynamicResource Divider}" Margin="0,15,0,13"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,18,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding [LanguageSelectorTitle], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [LanguageSelectorHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" Style="{StaticResource AppComboBox}" Width="245" VerticalAlignment="Center"
+                                      ItemsSource="{Binding UiLanguageOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectedValue="{Binding EffectiveUiLanguage, Mode=OneWay}" SelectionChanged="OnUiLanguageSelectionChanged"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- Duplicate files -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Duplicate Files" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Text="Choose how files are matched in the Duplicate Files mode. The same option can be picked right before a scan." Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding [ThemeDuplicateTitle], Source={StaticResource Localization}}" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{Binding [ThemeDuplicateHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
 
-                        <TextBlock Text="Compare by" Style="{StaticResource OptionTitle}" Margin="0,16,0,0"/>
+                        <TextBlock Text="{Binding [CompareBy], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}" Margin="0,16,0,0"/>
                         <UniformGrid Columns="3" Margin="0,10,0,0">
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsDuplicateMode" Margin="0,0,5,0"
                                          IsChecked="{Binding Settings.DuplicateMatchMode, Converter={StaticResource EnumMatch}, ConverterParameter=SameContent, Mode=OneWay}"
                                          Command="{Binding SetDuplicateMatchModeCommand}" CommandParameter="SameContent">
                                 <StackPanel>
-                                    <TextBlock Text="Same Content" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="Exact copies (byte-for-byte SHA-256), whatever their names." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [SameContent], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [SameContentSettingsHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsDuplicateMode" Margin="2,0,2,0"
                                          IsChecked="{Binding Settings.DuplicateMatchMode, Converter={StaticResource EnumMatch}, ConverterParameter=SameFileName, Mode=OneWay}"
                                          Command="{Binding SetDuplicateMatchModeCommand}" CommandParameter="SameFileName">
                                 <StackPanel>
-                                    <TextBlock Text="Same File Name" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="Same name and extension, even when the content differs." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [SameFileName], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [SameFileNameSettingsHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsDuplicateMode" Margin="5,0,0,0"
                                          IsChecked="{Binding Settings.DuplicateMatchMode, Converter={StaticResource EnumMatch}, ConverterParameter=SameBaseName, Mode=OneWay}"
                                          Command="{Binding SetDuplicateMatchModeCommand}" CommandParameter="SameBaseName">
                                 <StackPanel>
-                                    <TextBlock Text="Same Name, Any Extension" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="Same base name with different extensions (report.docx, report.pdf...)." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [SameNameAnyExtension], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [SameNameAnyExtensionSettingsHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                         </UniformGrid>
-                        <TextBlock Text="{Binding Settings.DuplicateComparisonSummary}" Style="{StaticResource Hint}" Margin="2,11,0,0" FontSize="12"/>
+                        <TextBlock Text="{Binding DuplicateComparisonSummary}" Style="{StaticResource Hint}" Margin="2,11,0,0" FontSize="12"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Scanning -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Scanning" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Text="These options apply to all scans." Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding [ScanningTitle], Source={StaticResource Localization}}" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{Binding [ScanningHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
 
                         <Grid Margin="0,16,0,0">
                             <Grid.ColumnDefinitions>
@@ -163,12 +178,12 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Minimum file size for duplicates" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="Files smaller than this are ignored when searching for duplicate files (in KB). Set to 0 to also compare empty files. Similar Photos and Similar Videos always scan every supported file." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [MinimumFileSizeTitle], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [MinimumFileSizeHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBox Width="84" Text="{Binding Settings.MinimumFileSizeKb, UpdateSourceTrigger=LostFocus}" TextAlignment="Right" VerticalContentAlignment="Center" Padding="8,7"/>
-                                <TextBlock Text="KB" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="7,0,0,0"/>
+                                <TextBlock Text="{Binding [Kilobytes], Source={StaticResource Localization}}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="7,0,0,0"/>
                             </StackPanel>
                         </Grid>
 
@@ -180,8 +195,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Include hidden and system files" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="Also scan files and folders flagged as hidden, and protected operating system files. Leave this off unless you really need it." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [IncludeHiddenTitle], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [IncludeHiddenHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <CheckBox Grid.Column="1" Style="{StaticResource SwitchToggle}" IsChecked="{Binding Settings.IncludeHiddenFiles}" VerticalAlignment="Center"/>
                         </Grid>
@@ -191,51 +206,51 @@
                 <!-- Similar photos -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Similar Photos" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Text="Photos are compared by visual signature (perceptual hash) and average color, so resized, re-saved, brightened or slightly cropped copies are grouped together." Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding [SimilarPhotosTitle], Source={StaticResource Localization}}" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{Binding [SimilarPhotosDescription], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
 
-                        <TextBlock Text="Match level" Style="{StaticResource OptionTitle}" Margin="0,16,0,0"/>
-                        <TextBlock Text="Pick how similar two photos must be. Identical compares the complete file content instead of the visual signature." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding [MatchLevel], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}" Margin="0,16,0,0"/>
+                        <TextBlock Text="{Binding [PhotoMatchHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                         <UniformGrid Columns="4" Margin="0,10,0,0">
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsPhotoLevel" Margin="0,0,4,0"
                                          IsChecked="{Binding Settings.PhotoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=SlightlySimilar, Mode=OneWay}"
                                          Command="{Binding SetPhotoLevelCommand}" CommandParameter="SlightlySimilar">
                                 <StackPanel>
-                                    <TextBlock Text="Slightly Similar" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="~80% visual match. Catches resized, re-saved and brightened edits." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [SlightlySimilar], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [PhotoSlightlyHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsPhotoLevel" Margin="2,0,2,0"
                                          IsChecked="{Binding Settings.PhotoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=SomewhatSimilar, Mode=OneWay}"
                                          Command="{Binding SetPhotoLevelCommand}" CommandParameter="SomewhatSimilar">
                                 <StackPanel>
-                                    <TextBlock Text="Somewhat Similar" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="~88% visual match. Skips loosely related shots." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [SomewhatSimilar], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [PhotoSomewhatHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsPhotoLevel" Margin="2,0,2,0"
                                          IsChecked="{Binding Settings.PhotoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=VerySimilar, Mode=OneWay}"
                                          Command="{Binding SetPhotoLevelCommand}" CommandParameter="VerySimilar">
                                 <StackPanel>
-                                    <TextBlock Text="Very Similar" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="~94% visual match. Only near-identical pictures." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [VerySimilar], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [PhotoVeryHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsPhotoLevel" Margin="4,0,0,0"
                                          IsChecked="{Binding Settings.PhotoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=Identical, Mode=OneWay}"
                                          Command="{Binding SetPhotoLevelCommand}" CommandParameter="Identical">
                                 <StackPanel>
-                                    <TextBlock Text="Identical" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="Byte-for-byte copy. No visual matching." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [Identical], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [PhotoIdenticalHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                         </UniformGrid>
-                        <TextBlock Text="{Binding Settings.PhotoComparisonSummary}" Style="{StaticResource Hint}" Margin="2,11,0,0" FontSize="12"/>
+                        <TextBlock Text="{Binding PhotoComparisonSummary}" Style="{StaticResource Hint}" Margin="2,11,0,0" FontSize="12"/>
 
                         <Border Height="1" Background="{DynamicResource Divider}" Margin="0,15,0,13"/>
 
-                        <TextBlock Text="Fine-tuning (optional)" Style="{StaticResource OptionTitle}"/>
-                        <TextBlock Text="Move a slider to switch the level to Custom. The sliders are disabled while the level is Identical." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding [FineTuningOptional], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                        <TextBlock Text="{Binding [FineTuningHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
 
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
@@ -243,8 +258,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Similarity threshold" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="How different the composition of two photos may be (0–20). Lower is stricter; higher groups more loosely related shots. Presets use 12, 8 and 4." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [SimilarityThreshold], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [PhotoThresholdHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Slider Style="{StaticResource AppSlider}" Width="190" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.PhotoThreshold}" VerticalAlignment="Center" IsEnabled="{Binding Settings.IsPhotoSimilarityEnabled}"/>
@@ -260,8 +275,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Color tolerance" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="How far the average colors may drift (brightness, saturation, filters). 0 disables the color check. Default: 24." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [ColorTolerance], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [PhotoColorHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Slider Style="{StaticResource AppSlider}" Width="190" Minimum="0" Maximum="96" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding Settings.PhotoColorTolerance}" IsEnabled="{Binding Settings.IsPhotoSimilarityEnabled}"/>
@@ -274,51 +289,51 @@
                 <!-- Similar videos -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Similar Videos" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Text="Three frames (20%, 50% and 80% of the video) are extracted with FFmpeg and compared. Video files on your PC are never modified." Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding [SimilarVideosTitle], Source={StaticResource Localization}}" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{Binding [SimilarVideosDescription], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
 
-                        <TextBlock Text="Match level" Style="{StaticResource OptionTitle}" Margin="0,16,0,0"/>
-                        <TextBlock Text="Pick how similar two videos must be. Each level also sets how much their lengths may differ; Identical compares the complete file content." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding [MatchLevel], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}" Margin="0,16,0,0"/>
+                        <TextBlock Text="{Binding [VideoMatchHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                         <UniformGrid Columns="4" Margin="0,10,0,0">
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsVideoLevel" Margin="0,0,4,0"
                                          IsChecked="{Binding Settings.VideoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=SlightlySimilar, Mode=OneWay}"
                                          Command="{Binding SetVideoLevelCommand}" CommandParameter="SlightlySimilar">
                                 <StackPanel>
-                                    <TextBlock Text="Slightly Similar" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="±5 s length. Catches re-encodes, trims and edits." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [SlightlySimilar], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [VideoSlightlyHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsVideoLevel" Margin="2,0,2,0"
                                          IsChecked="{Binding Settings.VideoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=SomewhatSimilar, Mode=OneWay}"
                                          Command="{Binding SetVideoLevelCommand}" CommandParameter="SomewhatSimilar">
                                 <StackPanel>
-                                    <TextBlock Text="Somewhat Similar" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="±2 s length. Balanced for everyday copies." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [SomewhatSimilar], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [VideoSomewhatHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsVideoLevel" Margin="2,0,2,0"
                                          IsChecked="{Binding Settings.VideoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=VerySimilar, Mode=OneWay}"
                                          Command="{Binding SetVideoLevelCommand}" CommandParameter="VerySimilar">
                                 <StackPanel>
-                                    <TextBlock Text="Very Similar" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="±1 s length. Only near-identical footage." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [VerySimilar], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [VideoVeryHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource ChoiceCard}" GroupName="SettingsVideoLevel" Margin="4,0,0,0"
                                          IsChecked="{Binding Settings.VideoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=Identical, Mode=OneWay}"
                                          Command="{Binding SetVideoLevelCommand}" CommandParameter="Identical">
                                 <StackPanel>
-                                    <TextBlock Text="Identical" Style="{StaticResource OptionTitle}"/>
-                                    <TextBlock Text="Byte-for-byte copy. No frame matching." Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding [Identical], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                    <TextBlock Text="{Binding [VideoIdenticalHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </RadioButton>
                         </UniformGrid>
-                        <TextBlock Text="{Binding Settings.VideoComparisonSummary}" Style="{StaticResource Hint}" Margin="2,11,0,0" FontSize="12"/>
+                        <TextBlock Text="{Binding VideoComparisonSummary}" Style="{StaticResource Hint}" Margin="2,11,0,0" FontSize="12"/>
 
                         <Border Height="1" Background="{DynamicResource Divider}" Margin="0,15,0,13"/>
 
-                        <TextBlock Text="Fine-tuning (optional)" Style="{StaticResource OptionTitle}"/>
-                        <TextBlock Text="Move a slider to switch the level to Custom. The sliders are disabled while the level is Identical." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding [FineTuningOptional], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                        <TextBlock Text="{Binding [FineTuningHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
 
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
@@ -326,8 +341,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Similarity threshold" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="How different the sampled frames may be (0–20). Lower is stricter; higher catches more re-encodes and edits. Presets use 12, 8 and 4." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [SimilarityThreshold], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [VideoThresholdHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Slider Style="{StaticResource AppSlider}" Width="190" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.VideoThreshold}" IsEnabled="{Binding Settings.IsVideoSimilarityEnabled}"/>
@@ -343,8 +358,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Duration tolerance" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="How much the lengths of two similar videos may differ. Presets use ±5 s, ±2 s and ±1 s; 0 requires the same length." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [DurationTolerance], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [DurationToleranceHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Slider Style="{StaticResource AppSlider}" Width="190" Minimum="0" Maximum="15" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.VideoDurationToleranceSeconds}" IsEnabled="{Binding Settings.IsVideoSimilarityEnabled}"/>
@@ -360,8 +375,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Color tolerance" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="Allowed average color difference between frames. 0 disables the color check. Default: 24." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [ColorTolerance], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [VideoColorHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Slider Style="{StaticResource AppSlider}" Width="190" Minimum="0" Maximum="96" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding Settings.VideoColorTolerance}" IsEnabled="{Binding Settings.IsVideoSimilarityEnabled}"/>
@@ -371,15 +386,15 @@
 
                         <Border Height="1" Background="{DynamicResource Divider}" Margin="0,15,0,13"/>
 
-                        <TextBlock Text="FFmpeg folder" Style="{StaticResource OptionTitle}"/>
-                        <TextBlock Text="Folder that contains ffmpeg.exe and ffprobe.exe. Leave empty to use the version installed on your PATH (for example with &quot;winget install Gyan.FFmpeg&quot;)." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding [FfmpegFolderTitle], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                        <TextBlock Text="{Binding [FfmpegFolderHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                         <Grid Margin="0,10,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox Text="{Binding Settings.FfmpegFolder, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
-                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Browse..." Margin="8,0,0,0" Click="OnBrowseFfmpegClick"/>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="{Binding [Browse], Source={StaticResource Localization}}" Margin="8,0,0,0" Click="OnBrowseFfmpegClick"/>
                         </Grid>
                         <TextBlock Text="{Binding FfmpegStatusText}" TextWrapping="Wrap" FontSize="12.5" FontWeight="SemiBold" Margin="2,10,0,0">
                             <TextBlock.Style>
@@ -399,8 +414,8 @@
                 <!-- Cleaning -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Cleaning &amp; Safety" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Text="How selected files are removed." Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding [CleaningSafetyTitle], Source={StaticResource Localization}}" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{Binding [CleaningSafetyHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
 
                         <Grid Margin="0,16,0,0">
                             <Grid.ColumnDefinitions>
@@ -408,10 +423,10 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Confirmation is always required" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="Every individual or batch removal asks for explicit confirmation before files are processed. Canceling leaves files, results and selection unchanged." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [ConfirmationAlwaysRequired], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [ConfirmationAlwaysHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Text="Required" Style="{StaticResource ValueText}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding [Required], Source={StaticResource Localization}}" Style="{StaticResource ValueText}" VerticalAlignment="Center"/>
                         </Grid>
 
                         <Border Height="1" Background="{DynamicResource Divider}" Margin="0,15,0,13"/>
@@ -422,8 +437,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="Overwrite passes for permanent delete" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="Before a file is permanently deleted, its content is overwritten with zeros. Extra passes write random data and take longer, but cannot guarantee erasure on every storage device or file system." Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding [OverwritePassesTitle], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
+                                <TextBlock Text="{Binding [OverwritePassesHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <ComboBox Grid.Column="1" Style="{StaticResource AppComboBox}" Width="290" VerticalAlignment="Center"
                                       ItemsSource="{Binding OverwritePassOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
@@ -438,7 +453,7 @@
                                 </Grid.ColumnDefinitions>
                                 <controls:Icon Geometry="{StaticResource IcoInfoCircleFill}" Width="15" Height="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Top" Margin="0,2,0,0"/>
                                 <TextBlock Grid.Column="1" Margin="9,0,0,0" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" LineHeight="19"
-                                           Text="Recycle Bin is the safe default: files can be restored from Windows. Permanent delete is irreversible. On SSDs and cloud-synced folders the overwrite is best-effort, because of wear leveling, snapshots and version history."/>
+                                           Text="{Binding [SafetyNotice], Source={StaticResource Localization}}"/>
                             </Grid>
                         </Border>
                     </StackPanel>
@@ -451,20 +466,20 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                        <TextBlock Text="Settings file" Style="{StaticResource Hint}" FontSize="12"/>
+                        <TextBlock Text="{Binding [SettingsFile], Source={StaticResource Localization}}" Style="{StaticResource Hint}" FontSize="12"/>
                         <TextBlock Text="{Binding SettingsPath}" Style="{StaticResource Hint}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding SettingsPath}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenSettingsFolderCommand}" Margin="0,0,8,0">
                             <StackPanel Orientation="Horizontal">
                                 <controls:Icon Geometry="{StaticResource IcoFolder2Open}" Width="14" Height="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="Open Folder" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding [OpenFolder], Source={StaticResource Localization}}" Margin="7,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource SecondaryButton}" Command="{Binding ResetSettingsCommand}">
                             <StackPanel Orientation="Horizontal">
                                 <controls:Icon Geometry="{StaticResource IcoArrowClockwise}" Width="14" Height="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="Reset to Defaults" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding [ResetToDefaults], Source={StaticResource Localization}}" Margin="7,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>

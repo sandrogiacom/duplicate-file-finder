@@ -21,6 +21,7 @@ public sealed class ModeSessionViewModel : ObservableObject
     private readonly VideoScanService _videoService;
     private readonly FileRemovalService _removalService;
     private readonly IDialogService _dialogs;
+    private readonly LocalizationService _localization;
     private readonly List<GroupViewModel> _allGroups = new();
     private readonly Progress<ScanProgress> _progress;
 
@@ -28,6 +29,7 @@ public sealed class ModeSessionViewModel : ObservableObject
     private ScanPhase _phase = ScanPhase.SelectFolders;
     private string _progressStage = string.Empty;
     private string _progressDetail = string.Empty;
+    private ScanProgress? _lastProgress;
     private double _progressPercent;
     private bool _progressIndeterminate = true;
     private int _foundCount;
@@ -41,6 +43,8 @@ public sealed class ModeSessionViewModel : ObservableObject
     private FileItem? _selectedFile;
     private bool _isRemoving;
     private string _busyText = string.Empty;
+    private string? _busyResourceKey;
+    private object?[] _busyArguments = [];
     private string _emptyTitle = string.Empty;
     private string _emptyMessage = string.Empty;
 
@@ -51,7 +55,8 @@ public sealed class ModeSessionViewModel : ObservableObject
         PhotoScanService photoService,
         VideoScanService videoService,
         FileRemovalService removalService,
-        IDialogService dialogs)
+        IDialogService dialogs,
+        LocalizationService? localization = null)
     {
         Mode = mode;
         _settings = settings;
@@ -60,32 +65,14 @@ public sealed class ModeSessionViewModel : ObservableObject
         _videoService = videoService;
         _removalService = removalService;
         _dialogs = dialogs;
+        _localization = localization ?? new LocalizationService();
         _progress = new Progress<ScanProgress>(OnProgress);
 
-        (Title, FolderPickerSubtitle, ResultsSubtitle, ScanningTitle, FoundLabel, ModeIconKey, TileKey) = mode switch
+        (ModeIconKey, TileKey) = mode switch
         {
-            ScanMode.DuplicateFiles => (
-                "Duplicate Files",
-                "Add folders to find duplicate or similarly named files. Click \"Start Scan\" when ready.",
-                "Select duplicate files to clean",
-                "Scanning for duplicate files...",
-                "DUPLICATES FOUND",
-                "IcoFiles",
-                "TileBlue"),
-            ScanMode.SimilarPhotos => (
-                "Similar Photos",
-                "Add folders to find visually similar photos. Click \"Start Scan\" when ready.",
-                "Select similar photos to delete",
-                "Scanning for similar photos...",
-                "FILES FOUND",
-                "IcoImages",
-                "TileGreen"),
+            ScanMode.DuplicateFiles => ("IcoFiles", "TileBlue"),
+            ScanMode.SimilarPhotos => ("IcoImages", "TileGreen"),
             _ => (
-                "Similar Videos",
-                "Add folders to find visually similar videos. Click \"Start Scan\" when ready.",
-                "Select similar videos to delete",
-                "Scanning for similar videos...",
-                "FILES FOUND",
                 "IcoFilm",
                 "TilePurple")
         };
@@ -96,17 +83,18 @@ public sealed class ModeSessionViewModel : ObservableObject
         _selectedSort = SortOptions.FirstOrDefault(o => (SortField)o.Value == SortField.AccessedTime) ?? SortOptions[0];
         FilterOptions =
         [
-            new OptionItem("All Files", FileCategory.All),
-            new OptionItem("Documents", FileCategory.Documents),
-            new OptionItem("Images", FileCategory.Images),
-            new OptionItem("Videos", FileCategory.Videos),
-            new OptionItem("Others", FileCategory.Others)
+            new OptionItem(_localization["FilterAllFiles"], FileCategory.All),
+            new OptionItem(_localization["FilterDocuments"], FileCategory.Documents),
+            new OptionItem(_localization["FilterImages"], FileCategory.Images),
+            new OptionItem(_localization["FilterVideos"], FileCategory.Videos),
+            new OptionItem(_localization["FilterOthers"], FileCategory.Others)
         ];
 
         KnownFolders = new ObservableCollection<KnownFolderItem>(
-            FolderProvider.GetKnownFolders().Select(d => new KnownFolderItem(d, KnownIconKey(d.Key))));
+            FolderProvider.GetKnownFolders().Select(d => new KnownFolderItem(d, KnownIconKey(d.Key), _localization)));
 
         _settings.PropertyChanged += OnSettingsChanged;
+        _localization.PropertyChanged += OnLocalizationChanged;
 
         StartScanCommand = new RelayCommand(() => _ = StartScanAsync(), () => Folders.Count > 0 && Phase != ScanPhase.Scanning);
         CancelScanCommand = new RelayCommand(CancelScan, () => Phase == ScanPhase.Scanning);
@@ -148,26 +136,46 @@ public sealed class ModeSessionViewModel : ObservableObject
     // ------------------------------------------------------------------ identity / text
     public AppSettings Settings => _settings;
     public ScanMode Mode { get; }
-    public string Title { get; }
-    public string FolderPickerSubtitle { get; }
-    public string ResultsSubtitle { get; }
-    public string ScanningTitle { get; }
+    public string Title => _localization[Mode switch
+    {
+        ScanMode.DuplicateFiles => "ModeDuplicateTitle",
+        ScanMode.SimilarPhotos => "ModePhotoTitle",
+        _ => "ModeVideoTitle"
+    }];
+    public string FolderPickerSubtitle => _localization[Mode switch
+    {
+        ScanMode.DuplicateFiles => "ModeDuplicateFolderSubtitle",
+        ScanMode.SimilarPhotos => "ModePhotoFolderSubtitle",
+        _ => "ModeVideoFolderSubtitle"
+    }];
+    public string ResultsSubtitle => _localization[Mode switch
+    {
+        ScanMode.DuplicateFiles => "ModeDuplicateResultsSubtitle",
+        ScanMode.SimilarPhotos => "ModePhotoResultsSubtitle",
+        _ => "ModeVideoResultsSubtitle"
+    }];
+    public string ScanningTitle => _localization[Mode switch
+    {
+        ScanMode.DuplicateFiles => "ModeScanningDuplicates",
+        ScanMode.SimilarPhotos => "ModeScanningPhotos",
+        _ => "ModeScanningVideos"
+    }];
     public string ScanningHint => Mode switch
     {
         ScanMode.DuplicateFiles => _settings.DuplicateMatchMode switch
         {
-            DuplicateMatchMode.SameFileName => "Files are grouped by their file name (extension included), whatever their content.",
-            DuplicateMatchMode.SameBaseName => "Files are grouped by their name without the extension, whatever the extension or content.",
-            _ => "Files are compared by size and content hash to find exact copies."
+            DuplicateMatchMode.SameFileName => _localization["ModeDuplicateByFileNameHint"],
+            DuplicateMatchMode.SameBaseName => _localization["ModeDuplicateByBaseNameHint"],
+            _ => _localization["ModeDuplicateByContentHint"]
         },
         ScanMode.SimilarPhotos => _settings.PhotoExactOnly
-            ? "Only photos with byte-for-byte identical content are grouped in this scan."
-            : "Each photo gets a visual signature that is compared with the others.",
+            ? _localization["ModePhotoExactHint"]
+            : _localization["ModePhotoVisualHint"],
         _ => _settings.VideoExactOnly
-            ? "Only videos with byte-for-byte identical content are grouped in this scan."
-            : "Key frames are extracted with FFmpeg and compared with the other videos."
+            ? _localization["ModeVideoExactHint"]
+            : _localization["ModeVideoVisualHint"]
     };
-    public string FoundLabel { get; }
+    public string FoundLabel => _localization[Mode == ScanMode.DuplicateFiles ? "ModeDuplicatesFoundLabel" : "ModeFilesFoundLabel"];
     public string ModeIconKey { get; }
     public string TileKey { get; }
     public Geometry? ModeIcon { get; }
@@ -186,7 +194,7 @@ public sealed class ModeSessionViewModel : ObservableObject
     public IReadOnlyList<OptionItem> SortOptions { get; }
     public IReadOnlyList<OptionItem> FilterOptions { get; }
 
-    public event Action<string>? ToastRequested;
+    public event Action<LocalizedMessage>? ToastRequested;
 
     // ------------------------------------------------------------------ phase / progress
     public ScanPhase Phase
@@ -233,20 +241,20 @@ public sealed class ModeSessionViewModel : ObservableObject
         }
     }
     public bool ProgressIndeterminate { get => _progressIndeterminate; private set => SetProperty(ref _progressIndeterminate, value); }
-    public string ProgressPercentText => $"{_progressPercent:0}%";
+    public string ProgressPercentText => _progressPercent.ToString("0", _localization.Culture) + "%";
 
     // ------------------------------------------------------------------ statistics
     public int FilesFound => _foundCount;
     public long TotalSize => _totalSize;
     public int SelectedCount => _selectedCount;
     public long SelectedSize => _selectedSize;
-    public string FoundText => Format.Count(_foundCount);
-    public string TotalSizeText => Format.Bytes(_totalSize);
-    public string SelectedSubText => $"{Format.Count(_selectedCount)} Selected";
-    public string SelectedSizeText => $"{Format.Bytes(_selectedSize)} Selected";
+    public string FoundText => Format.Count(_foundCount, _localization.Culture);
+    public string TotalSizeText => Format.Bytes(_totalSize, _localization.Culture);
+    public string SelectedSubText => _localization.Format("SelectedCountLabel", _selectedCount);
+    public string SelectedSizeText => _localization.Format("SelectedSizeLabel", Format.Bytes(_selectedSize, _localization.Culture));
     public string SelectionSummary => _selectedCount == 0
-        ? "No files selected"
-        : $"{Format.Count(_selectedCount)} file{(_selectedCount == 1 ? "" : "s")} selected  •  {Format.Bytes(_selectedSize)}";
+        ? _localization["NoFilesSelected"]
+        : _localization.Format("SelectedFilesSummary", _selectedCount, Format.Bytes(_selectedSize, _localization.Culture));
 
     // ------------------------------------------------------------------ sorting / filtering
     public OptionItem SelectedSort
@@ -272,7 +280,7 @@ public sealed class ModeSessionViewModel : ObservableObject
     }
 
     public Geometry? SortDirectionIcon => IconResources.Get(_sortDescending ? "IcoSortDown" : "IcoSortUp");
-    public string SortDirectionToolTip => _sortDescending ? "Sorted descending. Click to sort ascending." : "Sorted ascending. Click to sort descending.";
+    public string SortDirectionToolTip => _localization[_sortDescending ? "SortDescendingTooltip" : "SortAscendingTooltip"];
 
     public FileCategory Filter
     {
@@ -289,6 +297,9 @@ public sealed class ModeSessionViewModel : ObservableObject
     public bool ShowEmptyState => !HasGroups;
     public string EmptyTitle { get => _emptyTitle; private set => SetProperty(ref _emptyTitle, value); }
     public string EmptyMessage { get => _emptyMessage; private set => SetProperty(ref _emptyMessage, value); }
+    public string DuplicateComparisonSummary => ComparisonPresets.DescribeDuplicate(_settings.DuplicateMatchMode, _localization);
+    public string PhotoComparisonSummary => ComparisonPresets.DescribePhoto(_settings.PhotoMatchLevel, _settings.PhotoThreshold, _settings.PhotoColorTolerance, _localization);
+    public string VideoComparisonSummary => ComparisonPresets.DescribeVideo(_settings.VideoMatchLevel, _settings.VideoThreshold, _settings.VideoDurationToleranceSeconds, _settings.VideoColorTolerance, _localization);
 
     public GroupViewModel? SelectedGroup
     {
@@ -338,16 +349,24 @@ public sealed class ModeSessionViewModel : ObservableObject
         }
     }
 
-    public string BusyText { get => _busyText; private set => SetProperty(ref _busyText, value); }
+    public string BusyText => _busyResourceKey is null ? _busyText : _localization.Format(_busyResourceKey, _busyArguments);
 
-    public string PrimaryActionText => _settings.PreferredRemovalMethod == RemovalMethod.Permanent ? "Delete Permanently" : "Clean";
+    public string PrimaryActionText => _localization[_settings.PreferredRemovalMethod == RemovalMethod.Permanent ? "PrimaryActionDeletePermanently" : "PrimaryActionClean"];
     public bool IsPermanentRemoval => _settings.PreferredRemovalMethod == RemovalMethod.Permanent;
     public string PrimaryActionToolTip => IsPermanentRemoval
-        ? "Permanently delete the selected files (overwritten on disk, cannot be undone)"
-        : "Move the selected files to the Recycle Bin";
+        ? _localization["PermanentActionTooltip"]
+        : _localization["RecycleActionTooltip"];
     public string RemovalHint => IsPermanentRemoval
-        ? "Permanent delete overwrites the files on disk and cannot be undone."
-        : "Cleaned files go to the Recycle Bin and can be restored if needed.";
+        ? _localization["PermanentRemovalHint"]
+        : _localization["RecycleRemovalHint"];
+
+    private void SetBusyText(string? resourceKey, params object?[] arguments)
+    {
+        _busyResourceKey = resourceKey;
+        _busyArguments = arguments;
+        _busyText = string.Empty;
+        OnPropertyChanged(nameof(BusyText));
+    }
 
     // ------------------------------------------------------------------ commands
     public RelayCommand StartScanCommand { get; }
@@ -443,10 +462,17 @@ public sealed class ModeSessionViewModel : ObservableObject
     // ------------------------------------------------------------------ scanning
     private void OnProgress(ScanProgress progress)
     {
-        ProgressStage = progress.Stage;
-        ProgressDetail = progress.Detail;
+        _lastProgress = progress;
+        RefreshProgressText();
         ProgressIndeterminate = progress.IsIndeterminate;
         ProgressPercent = progress.IsIndeterminate ? 0 : progress.Percent;
+    }
+
+    private void RefreshProgressText()
+    {
+        if (_lastProgress is null) return;
+        ProgressStage = _localization[_lastProgress.StageKey];
+        ProgressDetail = _localization.Format(_lastProgress.DetailKey, _lastProgress.Arguments);
     }
 
     private void CancelScan() => _cts?.Cancel();
@@ -461,7 +487,7 @@ public sealed class ModeSessionViewModel : ObservableObject
             .ToList();
         if (specs.Count == 0)
         {
-            _dialogs.ShowMessage("No folders to scan", "The folders in the list no longer exist. Add a folder and try again.");
+            _dialogs.ShowMessage(_localization["DialogNoFoldersTitle"], _localization["DialogNoFoldersMessage"]);
             return;
         }
 
@@ -469,7 +495,8 @@ public sealed class ModeSessionViewModel : ObservableObject
         _cts = new CancellationTokenSource();
         CancellationToken token = _cts.Token;
 
-        ProgressStage = "Preparing scan";
+        _lastProgress = new ScanProgress("ProgressStagePreparingScan", 0, "ProgressScanningSelectedFolders", [], IsIndeterminate: true);
+        RefreshProgressText();
         ProgressDetail = string.Empty;
         ProgressIndeterminate = true;
         ProgressPercent = 0;
@@ -497,13 +524,13 @@ public sealed class ModeSessionViewModel : ObservableObject
         catch (VideoToolsMissingException ex)
         {
             Phase = _allGroups.Count > 0 ? ScanPhase.Results : ScanPhase.SelectFolders;
-            _dialogs.ShowMessage("FFmpeg is required for Similar Videos", ex.Message,
-                "After installing FFmpeg, restart the app or enter the FFmpeg folder in Settings.", danger: false);
+            _dialogs.ShowMessage(_localization["DialogFfmpegRequiredTitle"], ex.Message,
+                _localization["DialogFfmpegRequiredMessage"], danger: false);
         }
         catch (Exception ex)
         {
             Phase = _allGroups.Count > 0 ? ScanPhase.Results : ScanPhase.SelectFolders;
-            _dialogs.ShowMessage($"Could not complete the {Title.ToLowerInvariant()} scan", "An unexpected error occurred while scanning.", ex.Message, danger: true);
+            _dialogs.ShowMessage(_localization.Format("DialogScanFailedTitle", Title), _localization["DialogUnexpectedScanError"], ex.Message, danger: true);
         }
         finally
         {
@@ -519,7 +546,7 @@ public sealed class ModeSessionViewModel : ObservableObject
         bool expanded = Mode != ScanMode.DuplicateFiles;
         foreach (GroupData groupData in data)
         {
-            var group = new GroupViewModel(groupData.Files, groupData.Best, Mode, expanded);
+            var group = new GroupViewModel(groupData.Files, groupData.Best, Mode, expanded, _localization);
             group.SelectionChanged += OnGroupSelectionChanged;
             _allGroups.Add(group);
         }
@@ -609,24 +636,24 @@ public sealed class ModeSessionViewModel : ObservableObject
         };
     }
 
-    private static IReadOnlyList<OptionItem> BuildSortOptions(ScanMode mode)
+    private IReadOnlyList<OptionItem> BuildSortOptions(ScanMode mode)
     {
         var options = new List<OptionItem>
         {
-            new("Accessed Time", SortField.AccessedTime),
-            new("File Name", SortField.FileName),
-            new("File Size", SortField.FileSize)
+            new(_localization["SortAccessedTime"], SortField.AccessedTime),
+            new(_localization["SortFileName"], SortField.FileName),
+            new(_localization["SortFileSize"], SortField.FileSize)
         };
         if (mode == ScanMode.DuplicateFiles)
         {
-            options.Add(new OptionItem("Number of Duplicates", SortField.DuplicateCount));
+            options.Add(new OptionItem(_localization["SortNumberOfDuplicates"], SortField.DuplicateCount));
         }
-        options.Add(new OptionItem("Created Time", SortField.CreatedTime));
-        options.Add(new OptionItem("Modified Time", SortField.ModifiedTime));
+        options.Add(new OptionItem(_localization["SortCreatedTime"], SortField.CreatedTime));
+        options.Add(new OptionItem(_localization["SortModifiedTime"], SortField.ModifiedTime));
         if (mode != ScanMode.DuplicateFiles)
         {
-            options.Add(new OptionItem("Width", SortField.Width));
-            options.Add(new OptionItem("Height", SortField.Height));
+            options.Add(new OptionItem(_localization["SortWidth"], SortField.Width));
+            options.Add(new OptionItem(_localization["SortHeight"], SortField.Height));
         }
         return options;
     }
@@ -639,29 +666,21 @@ public sealed class ModeSessionViewModel : ObservableObject
             {
                 ScanMode.DuplicateFiles => _settings.DuplicateMatchMode switch
                 {
-                    DuplicateMatchMode.SameFileName => ("No files with matching names found",
-                        "No two files share the same name in the selected folders. Try adding more folders, or switch to \"Same name, any extension\" or \"Same content\"."),
-                    DuplicateMatchMode.SameBaseName => ("No files with matching base names found",
-                        "No two files share the same name (ignoring the extension) in the selected folders. Try adding more folders or switching the comparison option."),
-                    _ => ("No duplicate files found",
-                        "Every file in the selected folders is unique. Try adding more folders, lowering the minimum file size in Settings, or switching the comparison option.")
+                    DuplicateMatchMode.SameFileName => (_localization["EmptyDuplicateFileNameTitle"], _localization["EmptyDuplicateFileNameMessage"]),
+                    DuplicateMatchMode.SameBaseName => (_localization["EmptyDuplicateBaseNameTitle"], _localization["EmptyDuplicateBaseNameMessage"]),
+                    _ => (_localization["EmptyDuplicateContentTitle"], _localization["EmptyDuplicateContentMessage"])
                 },
                 ScanMode.SimilarPhotos => _settings.PhotoExactOnly
-                    ? ("No identical photos found",
-                        "No two photos have byte-for-byte identical content. Try another match level (Slightly, Somewhat or Very similar) or add more folders.")
-                    : ("No similar photos found",
-                        "Try adding more folders or choosing a looser match level (Slightly or Somewhat similar)."),
+                    ? (_localization["EmptyIdenticalPhotosTitle"], _localization["EmptyIdenticalPhotosMessage"])
+                    : (_localization["EmptySimilarPhotosTitle"], _localization["EmptySimilarPhotosMessage"]),
                 _ => _settings.VideoExactOnly
-                    ? ("No identical videos found",
-                        "No two videos have byte-for-byte identical content. Try another match level (Slightly, Somewhat or Very similar) or add more folders.")
-                    : ("No similar videos found",
-                        "Try adding more folders or choosing a looser match level (Slightly or Somewhat similar).")
+                    ? (_localization["EmptyIdenticalVideosTitle"], _localization["EmptyIdenticalVideosMessage"])
+                    : (_localization["EmptySimilarVideosTitle"], _localization["EmptySimilarVideosMessage"])
             };
         }
         else if (Groups.Count == 0)
         {
-            (EmptyTitle, EmptyMessage) = ("No duplicates match this filter",
-                "Choose another file type under Filter, or select \"All Files\" to see every group.");
+            (EmptyTitle, EmptyMessage) = (_localization["EmptyFilteredDuplicatesTitle"], _localization["EmptyFilteredDuplicatesMessage"]);
         }
     }
 
@@ -756,29 +775,29 @@ public sealed class ModeSessionViewModel : ObservableObject
         long size = selected.Sum(f => f.Size);
         bool permanent = method == RemovalMethod.Permanent;
         IsRemoving = true;
-        BusyText = "Confirming removal...";
+        SetBusyText("BusyConfirmingRemoval");
         try
         {
             bool confirmed = permanent
                 ? _dialogs.Confirm(
-                    "Delete selected files permanently?",
-                    "The selected files will be overwritten on disk and then deleted. This cannot be undone.",
-                    $"Files: {selected.Count:N0}\nSpace to be freed: {Format.Bytes(size)}",
-                    "Delete Permanently", "Cancel", danger: true)
+                    _localization["DialogDeleteSelectedTitle"],
+                    _localization["DialogDeleteSelectedMessage"],
+                    $"{_localization.Format("DialogFilesCount", selected.Count)}\n{_localization.Format("DialogSpaceToBeFreed", Format.Bytes(size, _localization.Culture))}",
+                    _localization["DialogDeleteSelectedButton"], _localization["DialogCancelButton"], danger: true)
                 : _dialogs.Confirm(
-                    "Clean selected files?",
-                    "The selected files will be moved to the Recycle Bin. You can restore them from there if you change your mind.",
-                    $"Files: {selected.Count:N0}\nSpace to be reclaimed: {Format.Bytes(size)}",
-                    "Clean", "Cancel", danger: false);
+                    _localization["DialogCleanSelectedTitle"],
+                    _localization["DialogCleanSelectedMessage"],
+                    $"{_localization.Format("DialogFilesCount", selected.Count)}\n{_localization.Format("DialogSpaceToBeReclaimed", Format.Bytes(size, _localization.Culture))}",
+                    _localization["DialogCleanButton"], _localization["DialogCancelButton"], danger: false);
             if (!confirmed) return;
 
-            BusyText = permanent ? "Deleting selected files..." : "Moving selected files to the Recycle Bin...";
+            SetBusyText(permanent ? "BusyDeletingSelectedFiles" : "BusyMovingFilesToRecycleBin");
             await ExecuteRemovalCoreAsync(selected, method);
         }
         finally
         {
             IsRemoving = false;
-            BusyText = string.Empty;
+            SetBusyText(null);
         }
     }
 
@@ -790,17 +809,15 @@ public sealed class ModeSessionViewModel : ObservableObject
             _settings.OverwritePasses,
             (index, total, _) =>
             {
-                BusyText = method == RemovalMethod.Permanent
-                    ? $"Deleting file {index} of {total}..."
-                    : $"Moving file {index} of {total} to the Recycle Bin...";
+                SetBusyText(method == RemovalMethod.Permanent ? "BusyDeletingFileProgress" : "BusyMovingFileProgress", index, total);
             });
 
         ApplyRemovalOutcome(outcome);
 
         if (outcome.RemovedPaths.Count > 0)
         {
-            string action = method == RemovalMethod.Permanent ? "Deleted" : "Moved to the Recycle Bin";
-            ToastRequested?.Invoke($"{action}: {Format.Count(outcome.RemovedPaths.Count)} file{(outcome.RemovedPaths.Count == 1 ? "" : "s")} ({Format.Bytes(outcome.FreedBytes)})");
+            string action = _localization[method == RemovalMethod.Permanent ? "ToastDeleteAction" : "ToastRecycleAction"];
+            ToastRequested?.Invoke(new LocalizedMessage("ToastRemovedFiles", [action, outcome.RemovedPaths.Count, Format.Bytes(outcome.FreedBytes, _localization.Culture)]));
         }
 
         if (outcome.Errors.Count > 0)
@@ -808,8 +825,8 @@ public sealed class ModeSessionViewModel : ObservableObject
             string details = string.Join("\n", outcome.Errors.Take(6).Select(e => $"{Path.GetFileName(e.Path)}: {e.Message}"));
             if (outcome.Errors.Count > 6) details += $"\n… and {outcome.Errors.Count - 6} more";
             _dialogs.ShowMessage(
-                outcome.RemovedPaths.Count > 0 ? "Some files could not be removed" : "The files could not be removed",
-                $"{Format.Count(outcome.Errors.Count)} file{(outcome.Errors.Count == 1 ? "" : "s")} could not be removed.",
+                _localization[outcome.RemovedPaths.Count > 0 ? "DialogSomeFilesFailedTitle" : "DialogFilesFailedTitle"],
+                _localization.Format("DialogFilesFailedMessage", outcome.Errors.Count),
                 details,
                 danger: true);
         }
@@ -820,28 +837,28 @@ public sealed class ModeSessionViewModel : ObservableObject
     {
         if (IsRemoving) return;
         IsRemoving = true;
-        BusyText = "Confirming removal...";
+        SetBusyText("BusyConfirmingRemoval");
         try
         {
             bool confirmed = _dialogs.Confirm(
-                "Move this file to the Recycle Bin?",
-                $"\"{file.Name}\" will be moved to the Recycle Bin. You can restore it from there if you change your mind.",
-                $"Size: {Format.Bytes(file.Size)}",
-                "Move to Recycle Bin", "Cancel", danger: false);
+                _localization["DialogMoveFileTitle"],
+                _localization.Format("DialogMoveFileMessage", file.Name),
+                _localization.Format("DialogSize", Format.Bytes(file.Size, _localization.Culture)),
+                _localization["MoveToRecycleBin"], _localization["DialogCancelButton"], danger: false);
             if (!confirmed) return;
 
-            BusyText = "Moving the file to the Recycle Bin...";
+            SetBusyText("BusyMovingFilesToRecycleBin");
             RemovalOutcome outcome = await _removalService.RemoveAsync([file], RemovalMethod.RecycleBin, 1);
             ApplyRemovalOutcome(outcome);
             if (outcome.RemovedPaths.Count > 0)
-                ToastRequested?.Invoke($"Moved \"{file.Name}\" to the Recycle Bin ({Format.Bytes(file.Size)})");
+                ToastRequested?.Invoke(new LocalizedMessage("ToastMoveFile", [file.Name, Format.Bytes(file.Size, _localization.Culture)]));
             if (outcome.Errors.Count > 0)
-                _dialogs.ShowMessage("Could not move the file", $"\"{file.Name}\" could not be moved to the Recycle Bin.", outcome.Errors[0].Message, danger: true);
+                _dialogs.ShowMessage(_localization["DialogMoveFailedTitle"], _localization.Format("DialogMoveFailedMessage", file.Name), outcome.Errors[0].Message, danger: true);
         }
         finally
         {
             IsRemoving = false;
-            BusyText = string.Empty;
+            SetBusyText(null);
         }
     }
 
@@ -850,23 +867,23 @@ public sealed class ModeSessionViewModel : ObservableObject
     {
         if (IsRemoving) return;
         IsRemoving = true;
-        BusyText = "Confirming removal...";
+        SetBusyText("BusyConfirmingRemoval");
         try
         {
             bool confirmed = _dialogs.Confirm(
-                "Delete this file permanently?",
-                $"\"{file.Name}\" will be overwritten on disk and then deleted. This cannot be undone.",
-                $"Size: {Format.Bytes(file.Size)}",
-                "Delete Permanently", "Cancel", danger: true);
+                _localization["DialogDeleteFileTitle"],
+                _localization.Format("DialogDeleteFileMessage", file.Name),
+                _localization.Format("DialogSize", Format.Bytes(file.Size, _localization.Culture)),
+                _localization["DialogDeleteSelectedButton"], _localization["DialogCancelButton"], danger: true);
             if (!confirmed) return;
 
-            BusyText = "Deleting selected files...";
+            SetBusyText("BusyDeletingSelectedFiles");
             await ExecuteRemovalCoreAsync([file], RemovalMethod.Permanent);
         }
         finally
         {
             IsRemoving = false;
-            BusyText = string.Empty;
+            SetBusyText(null);
         }
     }
 
@@ -893,7 +910,7 @@ public sealed class ModeSessionViewModel : ObservableObject
             if (survivors.Count < 2) continue;
 
             FileItem best = survivors.Contains(previousBest) ? previousBest : PickBest(survivors);
-            var replacement = new GroupViewModel(survivors, best, Mode, wasExpanded);
+            var replacement = new GroupViewModel(survivors, best, Mode, wasExpanded, _localization);
             replacement.SelectionChanged += OnGroupSelectionChanged;
             _allGroups.Insert(i, replacement);
         }
@@ -925,10 +942,65 @@ public sealed class ModeSessionViewModel : ObservableObject
 
         if (e.PropertyName is nameof(AppSettings.PhotoExactOnly) or nameof(AppSettings.VideoExactOnly)
             or nameof(AppSettings.DuplicateMatchMode) or nameof(AppSettings.PhotoThreshold)
-            or nameof(AppSettings.VideoThreshold))
+            or nameof(AppSettings.PhotoColorTolerance) or nameof(AppSettings.VideoThreshold)
+            or nameof(AppSettings.VideoDurationToleranceSeconds) or nameof(AppSettings.VideoColorTolerance))
         {
             OnPropertyChanged(nameof(ScanningHint));
+            OnPropertyChanged(nameof(DuplicateComparisonSummary));
+            OnPropertyChanged(nameof(PhotoComparisonSummary));
+            OnPropertyChanged(nameof(VideoComparisonSummary));
             if (_allGroups.Count == 0) UpdateEmptyState();
         }
     }
+
+    private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != "Item[]") return;
+
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(FolderPickerSubtitle));
+        OnPropertyChanged(nameof(ResultsSubtitle));
+        OnPropertyChanged(nameof(ScanningTitle));
+        OnPropertyChanged(nameof(ScanningHint));
+        OnPropertyChanged(nameof(FoundLabel));
+        OnPropertyChanged(nameof(ActiveSubtitle));
+        OnPropertyChanged(nameof(ProgressPercentText));
+        OnPropertyChanged(nameof(FoundText));
+        OnPropertyChanged(nameof(TotalSizeText));
+        OnPropertyChanged(nameof(SelectedSubText));
+        OnPropertyChanged(nameof(SelectedSizeText));
+        OnPropertyChanged(nameof(SelectionSummary));
+        OnPropertyChanged(nameof(SortDirectionToolTip));
+        OnPropertyChanged(nameof(DuplicateComparisonSummary));
+        OnPropertyChanged(nameof(PhotoComparisonSummary));
+        OnPropertyChanged(nameof(VideoComparisonSummary));
+
+        foreach (OptionItem option in SortOptions) option.SetLabel(_localization[SortResourceKey((SortField)option.Value)]);
+        foreach (OptionItem option in FilterOptions) option.SetLabel(_localization[FilterResourceKey((FileCategory)option.Value)]);
+        foreach (GroupViewModel group in _allGroups) group.RefreshPresentation();
+        _selectedFile?.RefreshPresentation();
+        RefreshProgressText();
+        UpdateEmptyState();
+    }
+
+    private static string SortResourceKey(SortField field) => field switch
+    {
+        SortField.AccessedTime => "SortAccessedTime",
+        SortField.FileName => "SortFileName",
+        SortField.FileSize => "SortFileSize",
+        SortField.DuplicateCount => "SortNumberOfDuplicates",
+        SortField.CreatedTime => "SortCreatedTime",
+        SortField.ModifiedTime => "SortModifiedTime",
+        SortField.Width => "SortWidth",
+        _ => "SortHeight"
+    };
+
+    private static string FilterResourceKey(FileCategory category) => category switch
+    {
+        FileCategory.Documents => "FilterDocuments",
+        FileCategory.Images => "FilterImages",
+        FileCategory.Videos => "FilterVideos",
+        FileCategory.Others => "FilterOthers",
+        _ => "FilterAllFiles"
+    };
 }

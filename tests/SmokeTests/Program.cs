@@ -1,15 +1,27 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DuplicateFileFinder.Models;
 using DuplicateFileFinder.Services;
 using DuplicateFileFinder.ViewModels;
+using DuplicateFileFinder.Views;
+using InlineRun = System.Windows.Documents.Run;
 
 namespace DuplicateFileFinder.SmokeTests;
+
+public sealed class HelpAboutTestViewModel
+{
+    public string VersionLabel => "Version 1.2.3";
+}
 
 /// <summary>
 /// Console smoke tests for scanning, file removal and removal-command workflows. Run with:
@@ -24,6 +36,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
         if (args.Length >= 2 && args[0] == "--make-fixtures")
         {
             MakeFixtures(args[1]);
@@ -50,8 +64,13 @@ internal static class Program
             {
                 TestRecycleFailureDiagnostics(root);
             }
+            else if (args.Contains("--help-localization-only", StringComparer.Ordinal))
+            {
+                TestHelpAboutLocalization();
+            }
             else
             {
+                TestHelpAboutLocalization();
                 TestDuplicateScan(root);
                 TestPhotoScan(root);
                 TestVideoScan(root);
@@ -88,6 +107,77 @@ internal static class Program
         {
             _failures++;
             Console.WriteLine($"  FAIL  {name}{(detail is null ? "" : " -> " + detail)}");
+        }
+    }
+
+    private static void TestHelpAboutLocalization()
+    {
+        Console.WriteLine("Help About localization");
+        var application = new App();
+        application.InitializeComponent();
+        LocalizationService localization = App.Localization;
+        string originalLanguage = localization.LanguageCode;
+
+        try
+        {
+            localization.SetLanguage("pt-BR");
+            var dataContext = new HelpAboutTestViewModel();
+            var helpView = new HelpView { DataContext = dataContext };
+            TextBlock? aboutBlock = FindAboutDescriptionBlock(helpView);
+            Check(aboutBlock is not null, "Help About description block exists");
+            if (aboutBlock is null) return;
+            InlineRun? versionRun = aboutBlock.Inlines.FirstInline as InlineRun;
+            InlineRun? descriptionRun = aboutBlock.Inlines.LastInline as InlineRun;
+            Check(versionRun is not null, "Help About version Run exists");
+            Check(descriptionRun is not null, "Help About description Run exists");
+            if (versionRun is null || descriptionRun is null) return;
+            aboutBlock.DataContext = dataContext;
+            versionRun.DataContext = dataContext;
+            Binding? versionBinding = BindingOperations.GetBinding(versionRun, InlineRun.TextProperty);
+            Check(versionBinding?.Mode == BindingMode.OneWay && versionBinding.Path?.Path == "VersionLabel",
+                "Help About version binding remains one-way");
+            UpdateAboutBindings(aboutBlock);
+
+            Check(descriptionRun.Text == localization["HelpAboutDescription"], "Help About description loads in Portuguese");
+
+            localization.SetLanguage("en-US");
+            UpdateAboutBindings(aboutBlock);
+            Check(descriptionRun.Text == localization["HelpAboutDescription"], "Help About description updates to English");
+
+            localization.SetLanguage("pt-BR");
+            UpdateAboutBindings(aboutBlock);
+            Check(descriptionRun.Text == localization["HelpAboutDescription"], "Help About description updates back to Portuguese");
+        }
+        finally
+        {
+            localization.SetLanguage(originalLanguage);
+        }
+    }
+
+    private static TextBlock? FindAboutDescriptionBlock(DependencyObject root)
+    {
+        if (root is TextBlock textBlock && textBlock.Inlines.Count == 2 &&
+            textBlock.Inlines.FirstInline is InlineRun versionRun &&
+            BindingOperations.GetBinding(versionRun, InlineRun.TextProperty)?.Path.Path == "VersionLabel")
+        {
+            return textBlock;
+        }
+
+        foreach (object child in LogicalTreeHelper.GetChildren(root))
+        {
+            if (child is not DependencyObject childDependency) continue;
+            TextBlock? result = FindAboutDescriptionBlock(childDependency);
+            if (result is not null) return result;
+        }
+
+        return null;
+    }
+
+    private static void UpdateAboutBindings(TextBlock aboutBlock)
+    {
+        foreach (InlineRun run in aboutBlock.Inlines.OfType<InlineRun>())
+        {
+            BindingOperations.GetBindingExpression(run, InlineRun.TextProperty)?.UpdateTarget();
         }
     }
 
@@ -854,6 +944,55 @@ internal static class Program
         Check(!serializedLegacySettings.RootElement.GetProperty(nameof(AppSettings.ConfirmBeforeCleaning)).GetBoolean(),
             "legacy confirmation value remains persisted after serialization");
 
+        var languageSettings = new AppSettings();
+        Check(languageSettings.UiLanguage is null, "UI language has no explicit preference by default");
+        languageSettings.UiLanguage = " PT-br ";
+        Check(languageSettings.UiLanguage == "pt-BR", "UI language codes are normalized");
+        languageSettings.UiLanguage = "fr-FR";
+        Check(languageSettings.UiLanguage is null, "unsupported UI language falls back to Windows selection");
+
+        AppSettings invalidLanguageSettings = JsonSerializer.Deserialize<AppSettings>("{\"UiLanguage\":\"invalid\",\"MinimumFileSizeKb\":42}")
+            ?? throw new InvalidOperationException("Settings with an invalid UI language did not load.");
+        Check(invalidLanguageSettings.UiLanguage is null && invalidLanguageSettings.MinimumFileSizeKb == 42,
+            "invalid UI language is normalized without discarding other preferences");
+        AppSettings savedLanguageSettings = JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(new AppSettings { UiLanguage = "en-US" }))
+            ?? throw new InvalidOperationException("Saved UI language settings did not load.");
+        Check(savedLanguageSettings.UiLanguage == "en-US", "explicit UI language survives JSON serialization");
+
+        Check(LocalizationService.ResolveLanguage(null, "pt-BR") == "pt-BR"
+            && LocalizationService.ResolveLanguage(null, "pt-PT") == "pt-BR"
+            && LocalizationService.ResolveLanguage(null, "en-US") == "en-US"
+            && LocalizationService.ResolveLanguage(null, "fr-FR") == "en-US",
+            "default UI language follows the Windows display language");
+        Check(LocalizationService.ResolveLanguage("en-US", "pt-BR") == "en-US"
+            && LocalizationService.ResolveLanguage("pt-BR", "en-US") == "pt-BR"
+            && LocalizationService.ResolveLanguage("invalid", "pt-BR") == "pt-BR",
+            "valid explicit UI language overrides Windows and invalid preference falls back");
+        var localization = new LocalizationService();
+        bool indexerNotified = false;
+        localization.PropertyChanged += (_, e) => indexerNotified |= e.PropertyName == "Item[]";
+        localization.SetLanguage("pt-BR");
+        Check(localization.LanguageCode == "pt-BR"
+            && localization["LanguagePortugueseBrazil"] == "Português (Brasil)"
+            && localization["LanguageEnglishUnitedStates"] == "English (United States)"
+            && indexerNotified,
+            "localization service switches culture and notifies indexer bindings");
+        localization.SetLanguage("en-US");
+        Check(localization.LanguageCode == "en-US", "localization service switches back to English");
+
+        string[] englishKeys = localization.GetKeys().ToArray();
+        localization.SetLanguage("pt-BR");
+        string[] portugueseKeys = localization.GetKeys().ToArray();
+        bool parameterParity = englishKeys.SequenceEqual(portugueseKeys, StringComparer.Ordinal)
+            && englishKeys.All(key => FormatArguments(localization[key]).SequenceEqual(FormatArguments(GetEnglishString(key))));
+        Check(parameterParity, "English and Portuguese catalogs have matching keys and format parameters");
+        localization.SetLanguage("en-US");
+        Check(Format.Bytes(1536, CultureInfo.GetCultureInfo("en-US")) == "1.5 KB"
+            && Format.Bytes(1536, CultureInfo.GetCultureInfo("pt-BR")) == "1,5 KB"
+            && Format.Count(1234, CultureInfo.GetCultureInfo("en-US")) == "1,234"
+            && Format.Count(1234, CultureInfo.GetCultureInfo("pt-BR")) == "1.234",
+            "display sizes and counts use the selected culture explicitly");
+
         var settings = new AppSettings { PhotoThreshold = 99, OverwritePasses = 0, MinimumFileSizeKb = -5, Theme = AppTheme.Dark };
         Check(settings.PhotoThreshold == 20, "photo threshold is clamped");
         Check(settings.OverwritePasses == 1, "overwrite passes are clamped");
@@ -893,8 +1032,140 @@ internal static class Program
         Check(levels.ToScanOptions().DuplicateMatchMode == DuplicateMatchMode.SameBaseName, "duplicate comparison mode is passed to scans");
         levels.ResetToDefaults();
         Check(levels.PhotoMatchLevel == ComparisonLevel.SlightlySimilar && levels.VideoMatchLevel == ComparisonLevel.SomewhatSimilar && levels.DuplicateMatchMode == DuplicateMatchMode.SameContent, "reset restores the default comparison options");
+        levels.UiLanguage = "pt-BR";
+        levels.ResetToDefaults();
+        Check(levels.UiLanguage is null, "reset clears the explicit UI language preference");
         Check(ComparisonPresets.TryParseLevel("VerySimilar", out ComparisonLevel parsedLevel) && parsedLevel == ComparisonLevel.VerySimilar
             && !ComparisonPresets.TryParseLevel("Custom", out _) && !ComparisonPresets.TryParseLevel("bogus", out _), "level parameters are parsed");
+
+        TestLocalizationWithResults(root);
+        TestLocalizedRemovalConfirmations(root);
+    }
+
+    private static string GetEnglishString(string key)
+    {
+        var localization = new LocalizationService();
+        return localization[key];
+    }
+
+    private static string[] FormatArguments(string value) => Regex.Matches(value, @"\{(?<index>\d+)(?::[^}]+)?\}")
+        .Cast<Match>()
+        .Select(match => match.Groups["index"].Value)
+        .ToArray();
+
+    private static void TestLocalizationWithResults(string root)
+    {
+        Console.WriteLine("Localization with scan results");
+        string dir = Path.Combine(root, "localization-results");
+        Directory.CreateDirectory(dir);
+        byte[] content = new byte[4096];
+        new Random(7821).NextBytes(content);
+        for (int i = 0; i < 3; i++) File.WriteAllBytes(Path.Combine(dir, $"localized-copy-{i}.txt"), content);
+
+        var localization = new LocalizationService();
+        var session = new ModeSessionViewModel(
+            ScanMode.DuplicateFiles,
+            new AppSettings(),
+            new DuplicateScanService(),
+            new PhotoScanService(),
+            new VideoScanService(),
+            new FileRemovalService(localization),
+            new RecordingDialogService(),
+            localization);
+        session.AddFolders([dir]);
+        WaitForScanResults(session);
+        if (session.Groups.Count == 0) throw new InvalidOperationException("Localization test scan did not produce duplicate results.");
+
+        GroupViewModel group = session.Groups[0];
+        OptionItem selectedSort = session.SelectedSort;
+        FileItem selectedFile = group.Files[1];
+        selectedFile.IsSelected = true;
+        Check(SpinWait.SpinUntil(() => session.ProgressStage == "Finishing up", TimeSpan.FromSeconds(5)),
+            "scan progress reaches a completed stage before switching languages");
+
+        localization.SetLanguage("pt-BR");
+        Check(session.Title == "Arquivos duplicados"
+            && session.ProgressStage == "Finalizando"
+            && session.Groups.Count == 1
+            && ReferenceEquals(session.Groups[0], group)
+            && ReferenceEquals(group.Files[1], selectedFile)
+            && selectedFile.IsSelected
+            && ReferenceEquals(session.SelectedSort, selectedSort)
+            && group.HeaderSummary.Contains("arquivos", StringComparison.Ordinal)
+            && session.SelectedSubText.Contains("selecionados", StringComparison.Ordinal),
+            "Portuguese switch updates existing progress/results without replacing groups, sort or selection");
+
+        localization.SetLanguage("en-US");
+        Check(session.Title == "Duplicate Files"
+            && session.ProgressStage == "Finishing up"
+            && ReferenceEquals(session.Groups[0], group)
+            && selectedFile.IsSelected
+            && group.HeaderSummary.Contains("Files", StringComparison.Ordinal),
+            "switching back restores English labels and preserves the same results and selection");
+    }
+
+    private static void TestLocalizedRemovalConfirmations(string root)
+    {
+        Console.WriteLine("Localized removal confirmations");
+        string dir = Path.Combine(root, "localized-confirmations");
+        Directory.CreateDirectory(dir);
+        byte[] content = new byte[2048];
+        new Random(5913).NextBytes(content);
+        for (int i = 0; i < 3; i++) File.WriteAllBytes(Path.Combine(dir, $"confirmation-copy-{i}.txt"), content);
+
+        var localization = new LocalizationService();
+        localization.SetLanguage("pt-BR");
+        var dialogs = new RecordingDialogService { ConfirmResult = false };
+        var session = new ModeSessionViewModel(
+            ScanMode.DuplicateFiles,
+            new AppSettings(),
+            new DuplicateScanService(),
+            new PhotoScanService(),
+            new VideoScanService(),
+            new FileRemovalService(localization),
+            dialogs,
+            localization);
+        session.AddFolders([dir]);
+        WaitForScanResults(session);
+        FileItem file = session.Groups[0].Files[1];
+        file.IsSelected = true;
+        session.RunRemovalCommand.Execute(null);
+        Check(dialogs.Confirmations.Count == 1
+            && dialogs.Confirmations[0].Title == "Limpar os arquivos selecionados?"
+            && dialogs.Confirmations[0].Message.Contains("Lixeira", StringComparison.Ordinal)
+            && dialogs.Confirmations[0].Details.Contains("Arquivos: 1", StringComparison.Ordinal)
+            && dialogs.Confirmations[0].ConfirmText == "Limpar"
+            && dialogs.Confirmations[0].CancelText == "Cancelar"
+            && !dialogs.Confirmations[0].Danger,
+            "Portuguese batch Recycle Bin confirmation preserves its safe indicator and controls");
+
+        session.MoveFileToRecycleBinAsync(file).GetAwaiter().GetResult();
+        Check(dialogs.Confirmations.Count == 2
+            && dialogs.Confirmations[1].Title == "Mover este arquivo para a Lixeira?"
+            && dialogs.Confirmations[1].Message.Contains(file.Name, StringComparison.Ordinal)
+            && dialogs.Confirmations[1].ConfirmText == "Mover para a Lixeira"
+            && !dialogs.Confirmations[1].Danger,
+            "Portuguese single-file Recycle Bin confirmation retains the file name and safe indicator");
+
+        session.DeleteFilePermanentlyAsync(file).GetAwaiter().GetResult();
+        Check(dialogs.Confirmations.Count == 3
+            && dialogs.Confirmations[2].Title == "Excluir este arquivo permanentemente?"
+            && dialogs.Confirmations[2].Message.Contains("não pode ser desfeito", StringComparison.Ordinal)
+            && dialogs.Confirmations[2].ConfirmText == "Excluir permanentemente"
+            && dialogs.Confirmations[2].CancelText == "Cancelar"
+            && dialogs.Confirmations[2].Danger
+            && File.Exists(file.Path),
+            "Portuguese permanent-delete confirmation retains its irreversible warning, danger flag and cancel behavior");
+
+        var deniedService = new FileRemovalService(
+            _ => new RecycleAttempt(unchecked((int)0x80070005), RecycleFailureStage.Source, RecycledItemConfirmed: false),
+            localization);
+        RemovalOutcome deniedOutcome = deniedService.RemoveAsync([file], RemovalMethod.RecycleBin, 1).GetAwaiter().GetResult();
+        Check(deniedOutcome.Errors.Count == 1
+            && deniedOutcome.Errors[0].Message == "O Windows negou acesso ao arquivo de origem (erro 0x80070005)."
+            && File.Exists(file.Path),
+            "Portuguese removal errors are localized while retaining the technical error code and file");
+        localization.SetLanguage("en-US");
     }
 
     // ------------------------------------------------------------------ sample data

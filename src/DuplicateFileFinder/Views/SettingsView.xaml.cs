@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using DuplicateFileFinder.ViewModels;
 using Microsoft.Win32;
 
@@ -15,12 +16,22 @@ public partial class SettingsView : UserControl
 
     private MainViewModel? Vm => DataContext as MainViewModel;
 
+    private void OnUiLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not ComboBox combo || combo.SelectedValue is not string selectedLanguage || Vm is not { } vm) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.DataBind, new Action(() =>
+        {
+            if (!combo.IsLoaded || combo.SelectedValue is not string currentLanguage || currentLanguage != selectedLanguage) return;
+            if (!string.Equals(currentLanguage, vm.EffectiveUiLanguage, StringComparison.Ordinal)) vm.SetUiLanguage(currentLanguage);
+        }));
+    }
+
     private void OnBrowseFfmpegClick(object sender, RoutedEventArgs e)
     {
         if (Vm is not { } vm) return;
         var dialog = new OpenFolderDialog
         {
-            Title = "Select the folder that contains ffmpeg.exe and ffprobe.exe",
+            Title = App.Localization["SelectFfmpegFolderTitle"],
             InitialDirectory = Directory.Exists(vm.Settings.FfmpegFolder) ? vm.Settings.FfmpegFolder : string.Empty
         };
         if (dialog.ShowDialog(Window.GetWindow(this)) == true)

@@ -36,7 +36,7 @@
                         Command="{Binding CancelScanCommand}">
                     <StackPanel Orientation="Horizontal">
                         <controls:Icon Geometry="{StaticResource IcoXLg}" Width="13" Height="13" VerticalAlignment="Center"/>
-                        <TextBlock Text="Cancel Scan" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [CancelScan], Source={StaticResource Localization}}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </StackPanel>

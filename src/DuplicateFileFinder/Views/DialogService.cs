@@ -21,7 +21,7 @@ public sealed class DialogService : IDialogService
 
     public void ShowMessage(string title, string message, string details = "", bool danger = false)
     {
-        var dialog = new ConfirmDialog(title, message, details, "OK", string.Empty, danger, showCancel: false)
+        var dialog = new ConfirmDialog(title, message, details, App.Localization["DialogOkButton"], string.Empty, danger, showCancel: false)
         {
             Owner = _owner
         };

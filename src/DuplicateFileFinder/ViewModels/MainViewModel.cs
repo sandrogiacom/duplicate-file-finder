@@ -1,9 +1,11 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Markup;
 using System.Windows.Media;
 using DuplicateFileFinder.Controls;
 using DuplicateFileFinder.Models;
@@ -18,12 +20,15 @@ public sealed class MainViewModel : ObservableObject
     private readonly DuplicateScanService _duplicateService = new();
     private readonly PhotoScanService _photoService = new();
     private readonly VideoScanService _videoService = new();
-    private readonly FileRemovalService _removalService = new();
+    private readonly FileRemovalService _removalService;
     private readonly IDialogService _dialogs;
+    private readonly LocalizationService _localization;
     private readonly Dictionary<ScanMode, ModeSessionViewModel> _sessions = new();
     private AppPage _page = AppPage.Home;
     private AppSettings _settings;
     private string _toastMessage = string.Empty;
+    private string? _toastResourceKey;
+    private object?[] _toastArguments = [];
     private bool _toastVisible;
     private DateTime _statusTime;
 
@@ -32,15 +37,37 @@ public sealed class MainViewModel : ObservableObject
         _dialogs = dialogs;
         _settingsService = new SettingsService();
         _settings = _settingsService.Load();
+        _localization = App.Localization;
+        _localization.SetLanguage(LocalizationService.ResolveLanguage(_settings.UiLanguage, CultureInfo.CurrentUICulture.Name));
+        _removalService = new FileRemovalService(_localization);
+        _localization.PropertyChanged += OnLocalizationChanged;
+
+        ThemeOptions =
+        [
+            new(AppTheme.Light, _localization["ThemeLight"]),
+            new(AppTheme.Dark, _localization["ThemeDark"]),
+            new(AppTheme.System, _localization["ThemeSystem"])
+        ];
+        OverwritePassOptions =
+        [
+            new(_localization["OverwriteOnePass"], 1),
+            new(_localization["OverwriteTwoPasses"], 2),
+            new(_localization["OverwriteThreePasses"], 3)
+        ];
+        UiLanguageOptions =
+        [
+            new(_localization["LanguagePortugueseBrazil"], "pt-BR"),
+            new(_localization["LanguageEnglishUnitedStates"], "en-US")
+        ];
 
         NavItems =
         [
-            new NavItem(AppPage.Home, "Home", "IcoHouseDoorFill"),
-            new NavItem(AppPage.Duplicates, "Duplicate Files", "IcoFiles"),
-            new NavItem(AppPage.Photos, "Similar Photos", "IcoImages"),
-            new NavItem(AppPage.Videos, "Similar Videos", "IcoFilm"),
-            new NavItem(AppPage.Settings, "Settings", "IcoGearFill"),
-            new NavItem(AppPage.Help, "Help", "IcoQuestionCircleFill")
+            new NavItem(AppPage.Home, _localization["NavHome"], "IcoHouseDoorFill"),
+            new NavItem(AppPage.Duplicates, _localization["NavDuplicateFiles"], "IcoFiles"),
+            new NavItem(AppPage.Photos, _localization["NavSimilarPhotos"], "IcoImages"),
+            new NavItem(AppPage.Videos, _localization["NavSimilarVideos"], "IcoFilm"),
+            new NavItem(AppPage.Settings, _localization["NavSettings"], "IcoGearFill"),
+            new NavItem(AppPage.Help, _localization["NavHelp"], "IcoQuestionCircleFill")
         ];
 
         DuplicateSession = CreateSession(ScanMode.DuplicateFiles);
@@ -124,20 +151,20 @@ public sealed class MainViewModel : ObservableObject
 
     // ------------------------------------------------------------------ settings
     public AppSettings Settings => _settings;
+    public string EffectiveUiLanguage => _localization.LanguageCode;
+    public XmlLanguage EffectiveLanguage => XmlLanguage.GetLanguage(_localization.Culture.IetfLanguageTag);
+    public string DuplicateComparisonSummary => ComparisonPresets.DescribeDuplicate(_settings.DuplicateMatchMode, _localization);
+    public string PhotoComparisonSummary => ComparisonPresets.DescribePhoto(_settings.PhotoMatchLevel, _settings.PhotoThreshold, _settings.PhotoColorTolerance, _localization);
+    public string VideoComparisonSummary => ComparisonPresets.DescribeVideo(_settings.VideoMatchLevel, _settings.VideoThreshold, _settings.VideoDurationToleranceSeconds, _settings.VideoColorTolerance, _localization);
 
-    public ObservableCollection<ThemeOption> ThemeOptions { get; } =
-    [
-        new(AppTheme.Light, "Light"),
-        new(AppTheme.Dark, "Dark"),
-        new(AppTheme.System, "System")
-    ];
+    public ObservableCollection<ThemeOption> ThemeOptions { get; }
+    public ObservableCollection<OptionItem> OverwritePassOptions { get; }
+    public ObservableCollection<OptionItem> UiLanguageOptions { get; }
 
-    public ObservableCollection<OptionItem> OverwritePassOptions { get; } =
-    [
-        new("1 pass — fast (zeros only)", 1),
-        new("2 passes — zeros + random data", 2),
-        new("3 passes — zeros + 2× random data", 3)
-    ];
+    public void SetUiLanguage(string languageCode)
+    {
+        if (languageCode is "pt-BR" or "en-US") _settings.UiLanguage = languageCode;
+    }
 
     public string VersionText
     {
@@ -148,6 +175,8 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    public string VersionLabel => $"{_localization["Version"]} {VersionText}";
+
     public string SettingsPath => _settingsService.SettingsPath;
 
     public string FfmpegStatusText
@@ -156,8 +185,8 @@ public sealed class MainViewModel : ObservableObject
         {
             FfmpegPaths? paths = FfmpegLocator.Locate(_settings.FfmpegFolder);
             return paths is null
-                ? "FFmpeg was not found. Similar Videos needs ffmpeg.exe. Install it with \"winget install Gyan.FFmpeg\" or point to the folder below."
-                : $"FFmpeg ready: {paths.Ffmpeg}";
+                ? _localization["FfmpegNotFoundStatus"]
+                : _localization.Format("FfmpegReadyStatus", paths.Ffmpeg);
         }
     }
 
@@ -165,15 +194,48 @@ public sealed class MainViewModel : ObservableObject
 
     public string ThemeDescription => _settings.Theme switch
     {
-        AppTheme.Light => "Light appearance",
-        AppTheme.Dark => "Dark appearance",
-        _ => ThemeManager.IsDarkActive ? "Following Windows (currently dark)" : "Following Windows (currently light)"
+        AppTheme.Light => _localization["ThemeLightDescription"],
+        AppTheme.Dark => _localization["ThemeDarkDescription"],
+        _ => _localization[ThemeManager.IsDarkActive ? "ThemeFollowingWindowsDark" : "ThemeFollowingWindowsLight"]
     };
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(AppSettings.UiLanguage))
+        {
+            _localization.SetLanguage(LocalizationService.ResolveLanguage(_settings.UiLanguage, CultureInfo.CurrentUICulture.Name));
+            OnPropertyChanged(nameof(EffectiveUiLanguage));
+        }
         ApplySettings();
+        OnPropertyChanged(nameof(DuplicateComparisonSummary));
+        OnPropertyChanged(nameof(PhotoComparisonSummary));
+        OnPropertyChanged(nameof(VideoComparisonSummary));
         _settingsService.Save(_settings);
+    }
+
+    private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != "Item[]") return;
+
+        string[] navKeys = ["NavHome", "NavDuplicateFiles", "NavSimilarPhotos", "NavSimilarVideos", "NavSettings", "NavHelp"];
+        for (int i = 0; i < NavItems.Count; i++) NavItems[i].SetLabel(_localization[navKeys[i]]);
+
+        ThemeOptions[0].SetLabel(_localization["ThemeLight"]);
+        ThemeOptions[1].SetLabel(_localization["ThemeDark"]);
+        ThemeOptions[2].SetLabel(_localization["ThemeSystem"]);
+        OverwritePassOptions[0].SetLabel(_localization["OverwriteOnePass"]);
+        OverwritePassOptions[1].SetLabel(_localization["OverwriteTwoPasses"]);
+        OverwritePassOptions[2].SetLabel(_localization["OverwriteThreePasses"]);
+        UiLanguageOptions[0].SetLabel(_localization["LanguagePortugueseBrazil"]);
+        UiLanguageOptions[1].SetLabel(_localization["LanguageEnglishUnitedStates"]);
+        OnPropertyChanged(nameof(VersionLabel));
+        OnPropertyChanged(nameof(EffectiveLanguage));
+        OnPropertyChanged(nameof(FfmpegStatusText));
+        OnPropertyChanged(nameof(ThemeDescription));
+        OnPropertyChanged(nameof(ToastMessage));
+        OnPropertyChanged(nameof(DuplicateComparisonSummary));
+        OnPropertyChanged(nameof(PhotoComparisonSummary));
+        OnPropertyChanged(nameof(VideoComparisonSummary));
     }
 
     private void ApplySettings()
@@ -189,11 +251,7 @@ public sealed class MainViewModel : ObservableObject
     public void SaveSettings() => _settingsService.Save(_settings);
 
     // ------------------------------------------------------------------ toast
-    public string ToastMessage
-    {
-        get => _toastMessage;
-        private set => SetProperty(ref _toastMessage, value);
-    }
+    public string ToastMessage => _toastResourceKey is null ? _toastMessage : _localization.Format(_toastResourceKey, _toastArguments);
 
     public bool ToastVisible
     {
@@ -203,7 +261,19 @@ public sealed class MainViewModel : ObservableObject
 
     public void ShowToast(string message)
     {
-        ToastMessage = message;
+        _toastResourceKey = null;
+        _toastArguments = [];
+        _toastMessage = message;
+        OnPropertyChanged(nameof(ToastMessage));
+        ToastVisible = true;
+        _statusTime = DateTime.UtcNow;
+    }
+
+    public void ShowToast(LocalizedMessage message)
+    {
+        _toastResourceKey = message.Key;
+        _toastArguments = message.Arguments;
+        OnPropertyChanged(nameof(ToastMessage));
         ToastVisible = true;
         _statusTime = DateTime.UtcNow;
     }
@@ -217,7 +287,7 @@ public sealed class MainViewModel : ObservableObject
     // ------------------------------------------------------------------ session factory
     private ModeSessionViewModel CreateSession(ScanMode mode)
     {
-        var session = new ModeSessionViewModel(mode, _settings, _duplicateService, _photoService, _videoService, _removalService, _dialogs);
+        var session = new ModeSessionViewModel(mode, _settings, _duplicateService, _photoService, _videoService, _removalService, _dialogs, _localization);
         session.ToastRequested += ShowToast;
         _sessions[mode] = session;
         return session;
@@ -237,27 +307,30 @@ public sealed class MainViewModel : ObservableObject
     private void ResetSettings()
     {
         bool confirmed = _dialogs.Confirm(
-            "Reset all settings?",
-            "Theme, scanning, similarity and cleaning options will be restored to their default values.",
+            _localization["ResetSettingsTitle"],
+            _localization["ResetSettingsMessage"],
             string.Empty,
-            "Reset", "Cancel", danger: false);
+            _localization["ResetSettingsButton"], _localization["DialogCancelButton"], danger: false);
         if (!confirmed) return;
 
         _settings.ResetToDefaults();
         ApplySettings();
         _settingsService.Save(_settings);
-        ShowToast("Settings were reset to their defaults");
+        ShowToast(new LocalizedMessage("ResetSettingsToast", []));
     }
 }
 
-public sealed class ThemeOption
+public sealed class ThemeOption : ObservableObject
 {
+    private string _label;
+
     public ThemeOption(AppTheme mode, string label)
     {
         Mode = mode;
-        Label = label;
+        _label = label;
     }
 
     public AppTheme Mode { get; }
-    public string Label { get; }
+    public string Label => _label;
+    public void SetLabel(string label) => SetProperty(ref _label, label, nameof(Label));
 }

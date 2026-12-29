@@ -26,13 +26,13 @@ public sealed class PhotoScanService
         CancellationToken ct)
     {
         var reporter = new ProgressReporter(progress);
-        reporter.Report("Looking for photos", 0, "Scanning the selected folders...", indeterminate: true, force: true);
+        reporter.Report("ProgressStageLookingForPhotos", 0, "ProgressScanningSelectedFolders", indeterminate: true, force: true);
 
         var paths = FileEnumerator.EnumerateFiles(
             folders,
             options.IncludeHiddenFiles,
             ct,
-            count => reporter.Report("Looking for photos", 0, $"{Format.Count(count)} files found...", indeterminate: true));
+            count => reporter.Report("ProgressStageLookingForPhotos", 0, "ProgressFilesFound", [count], indeterminate: true));
 
         var candidates = new List<FileItem>();
         int scanned = 0;
@@ -56,11 +56,11 @@ public sealed class PhotoScanService
         int total = candidates.Count;
         if (total == 0)
         {
-            reporter.Report("Finishing up", 100, "No photos were found in the selected folders", force: true);
+            reporter.Report("ProgressStageFinishingUp", 100, "ProgressNoPhotosFound", force: true);
             return [];
         }
 
-        reporter.Report("Analyzing photos", 0, $"Creating visual signatures for {Format.Count(total)} photos...", force: true);
+        reporter.Report("ProgressStageAnalyzingPhotos", 0, "ProgressCreatingPhotoSignatures", [total], force: true);
 
         // Decode fingerprints on a few dedicated STA threads (WPF imaging prefers STA).
         var fingerprints = new ImageFingerprint?[total];
@@ -98,10 +98,9 @@ public sealed class PhotoScanService
 
                         int processed = Interlocked.Increment(ref done);
                         int bad = Volatile.Read(ref unreadable);
-                        string detail = bad > 0
-                            ? $"Analyzed {Format.Count(processed)} of {Format.Count(total)} photos ({Format.Count(bad)} could not be read)"
-                            : $"Analyzed {Format.Count(processed)} of {Format.Count(total)} photos...";
-                        reporter.Report("Analyzing photos", 96.0 * processed / total, detail);
+                        string detailKey = bad > 0 ? "ProgressPhotosAnalyzedWithErrors" : "ProgressPhotosAnalyzed";
+                        object?[] arguments = bad > 0 ? [processed, total, bad] : [processed, total];
+                        reporter.Report("ProgressStageAnalyzingPhotos", 96.0 * processed / total, detailKey, arguments);
                     }
                 }));
             }
@@ -123,7 +122,7 @@ public sealed class PhotoScanService
         if (exact)
         {
             // "Identical": compare the complete file content, like exact duplicate detection.
-            reporter.Report("Comparing photos", 96, "Looking for identical photo files...", force: true);
+            reporter.Report("ProgressStageComparingPhotos", 96, "ProgressLookingForIdenticalPhotoFiles", force: true);
             var hashes = new string?[total];
             int hashed = 0;
             int hashDegree = Math.Clamp(Environment.ProcessorCount, 2, 8);
@@ -143,7 +142,7 @@ public sealed class PhotoScanService
                 }
 
                 int doneHashing = Interlocked.Increment(ref hashed);
-                reporter.Report("Comparing photos", 96 + 3.5 * doneHashing / total, $"Checking file content: {Format.Count(doneHashing)} of {Format.Count(total)} photos...");
+                reporter.Report("ProgressStageComparingPhotos", 96 + 3.5 * doneHashing / total, "ProgressCheckingPhotoContent", [doneHashing, total]);
             });
 
             for (int i = 0; i < total; i++)
@@ -169,7 +168,7 @@ public sealed class PhotoScanService
         }
         else
         {
-            reporter.Report("Comparing photos", 96, "Looking for visually similar photos...", force: false);
+            reporter.Report("ProgressStageComparingPhotos", 96, "ProgressLookingForSimilarPhotos", force: false);
 
             // Build the similarity clusters.
             var unionFind = new UnionFind(total);
@@ -229,9 +228,7 @@ public sealed class PhotoScanService
             groups.Add(data);
         }
 
-        reporter.Report("Finishing up", 100, exact
-            ? $"{Format.Count(groups.Count)} identical photo groups found"
-            : $"{Format.Count(groups.Count)} similar photo groups found", force: true);
+        reporter.Report("ProgressStageFinishingUp", 100, exact ? "ProgressIdenticalPhotoGroupsFound" : "ProgressPhotoGroupsFound", [groups.Count], force: true);
         return groups;
     }
 

@@ -47,8 +47,8 @@
                     <controls:Icon Geometry="{StaticResource IcoQuestionCircleFill}" Width="25" Height="25" Foreground="White"/>
                 </Border>
                 <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="Help" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                    <TextBlock Text="Everything you need to know to find and clean safely." Style="{StaticResource PageSubtitle}"/>
+                    <TextBlock Text="{Binding [HelpTitle], Source={StaticResource Localization}}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBlock Text="{Binding [HelpSubtitle], Source={StaticResource Localization}}" Style="{StaticResource PageSubtitle}"/>
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -59,7 +59,7 @@
                 <!-- Quick start -->
                 <Border Style="{StaticResource HelpCard}">
                     <StackPanel>
-                        <TextBlock Text="Quick start" Style="{StaticResource HelpTitle}"/>
+                        <TextBlock Text="{Binding [HelpQuickStart], Source={StaticResource Localization}}" Style="{StaticResource HelpTitle}"/>
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -67,8 +67,8 @@
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource StepNumber}"><TextBlock Text="1" FontWeight="Bold" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                             <StackPanel Grid.Column="1" Margin="11,-2,0,0">
-                                <TextBlock Text="Choose a scan mode" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                                <TextBlock Text="Duplicate Files finds exact copies. Similar Photos and Similar Videos find look-alike media." Style="{StaticResource HelpText}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding [HelpChooseMode], Source={StaticResource Localization}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock Text="{Binding [HelpChooseModeDescription], Source={StaticResource Localization}}" Style="{StaticResource HelpText}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Grid>
                         <Grid Margin="0,12,0,0">
@@ -78,8 +78,8 @@
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource StepNumber}"><TextBlock Text="2" FontWeight="Bold" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                             <StackPanel Grid.Column="1" Margin="11,-2,0,0">
-                                <TextBlock Text="Add folders and start the scan" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                                <TextBlock Text="Use the common folders, add any custom folder, or drag and drop folders onto the page. Each custom folder can include or skip subfolders." Style="{StaticResource HelpText}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding [HelpAddFolders], Source={StaticResource Localization}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock Text="{Binding [HelpAddFoldersDescription], Source={StaticResource Localization}}" Style="{StaticResource HelpText}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Grid>
                         <Grid Margin="0,12,0,0">
@@ -89,8 +89,8 @@
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource StepNumber}"><TextBlock Text="3" FontWeight="Bold" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                             <StackPanel Grid.Column="1" Margin="11,-2,0,0">
-                                <TextBlock Text="Review, select and clean" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                                <TextBlock Text="The app never selects the recommended copy of a group. Check the files you no longer need, then click Clean or Delete Permanently and confirm the action." Style="{StaticResource HelpText}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding [HelpReview], Source={StaticResource Localization}}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock Text="{Binding [HelpReviewDescription], Source={StaticResource Localization}}" Style="{StaticResource HelpText}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -99,51 +99,51 @@
                 <!-- Duplicate files -->
                 <Border Style="{StaticResource HelpCard}">
                     <StackPanel>
-                        <TextBlock Text="Duplicate Files" Style="{StaticResource HelpTitle}"/>
+                        <TextBlock Text="{Binding [NavDuplicateFiles], Source={StaticResource Localization}}" Style="{StaticResource HelpTitle}"/>
                         <TextBlock Style="{StaticResource HelpText}"
-                                   Text="Files are first grouped by size. Only files with the same size are hashed (SHA-256), so exact copies are found quickly without reading every file completely. Files that match are shown as a group on the left, and the copies of the selected group are listed on the right."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Compare by (folder picker or Settings): Same Content groups byte-for-byte identical copies (default); Same File Name groups files with the same name and extension; Same Name, Any Extension groups files such as report.docx, report.pdf and report.png together."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Groups are marked with the copy recommended to keep (KEEP): the oldest file, then the one with the earliest modification date."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Each group has a check box. Clicking it selects every copy except the recommended one; clicking again clears the group."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Use Filter to show only Documents, Images, Videos or Other files. Use Sort to order groups by accessed time, name, size, number of duplicates, created or modified time."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Right-click any file (or click the three dots) to open it, open its location in Explorer, or request moving it to the Recycle Bin or permanent deletion. Removal requires confirmation."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Double-click a file row to open the file with its default application."/>
+                                   Text="{Binding [HelpDuplicateDescription], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpDuplicateCompare], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpDuplicateKeep], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpDuplicateSelect], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpDuplicateFilterSort], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpDuplicateActions], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpDuplicateOpen], Source={StaticResource Localization}}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Similar photos -->
                 <Border Style="{StaticResource HelpCard}">
                     <StackPanel>
-                        <TextBlock Text="Similar Photos" Style="{StaticResource HelpTitle}"/>
+                        <TextBlock Text="{Binding [NavSimilarPhotos], Source={StaticResource Localization}}" Style="{StaticResource HelpTitle}"/>
                         <TextBlock Style="{StaticResource HelpText}"
-                                   Text="Every supported image gets a visual signature: a perceptual hash of what the picture looks like, plus its average colors. Two photos are grouped when both are close enough, which catches resized, re-compressed, brightened or slightly edited copies — even when the file names, formats or dimensions differ."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Match level (folder picker or Settings): Slightly Similar (~80%, threshold 12), Somewhat Similar (~88%, threshold 8), Very Similar (~94%, threshold 4) and Identical. Identical does not use the visual signature: it groups only photos whose content is byte-for-byte identical (SHA-256), so re-saved or resized copies are not included."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Fine-tuning in Settings: move the similarity threshold (0–20, lower is stricter) or color tolerance (0–96, 0 disables the color check) sliders to switch the level to Custom."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Click a thumbnail to see a larger preview and its details: type, size, created and modified dates, dimensions and bit depth."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Auto Select keeps the highest quality photo of each group (resolution first, then bit depth, then file size) and selects the rest. Unselect All clears everything."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Use the chevron on a group to collapse or expand it, and the sort list to order groups by name, size, count, dates, width or height."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• If too many unrelated photos are grouped, choose a stricter match level (or lower the threshold or color tolerance). If real copies are missed, choose a looser level (or raise them)."/>
+                                   Text="{Binding [HelpPhotoDescription], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpPhotoMatch], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpPhotoFineTuning], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpPhotoDetails], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpPhotoAutoSelect], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpGroupExpandSort], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpPhotoPrecision], Source={StaticResource Localization}}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Similar videos -->
                 <Border Style="{StaticResource HelpCard}">
                     <StackPanel>
-                        <TextBlock Text="Similar Videos" Style="{StaticResource HelpTitle}"/>
+                        <TextBlock Text="{Binding [NavSimilarVideos], Source={StaticResource Localization}}" Style="{StaticResource HelpTitle}"/>
                         <TextBlock Style="{StaticResource HelpText}"
-                                   Text="Similar Videos needs FFmpeg. Three frames are extracted from each video (at 20%, 50% and 80% of its length) and compared using the same visual signature used for photos. This finds re-encoded, downscaled or trimmed copies of the same video."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Match level (folder picker or Settings): Slightly Similar (threshold 12, length within ±5 s), Somewhat Similar (threshold 8, ±2 s), Very Similar (threshold 4, ±1 s) and Identical. The duration tolerance means how different the lengths of two similar videos may be. Identical groups only videos whose content is byte-for-byte identical (SHA-256)."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Fine-tuning in Settings: move the similarity threshold (0–20), duration tolerance (0–15 s, 0 requires the same length) or color tolerance (0–96) sliders to switch the level to Custom."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• The detail pane shows the preview frame, resolution, frame rate, length, size and dates of the selected video."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Auto Select keeps the highest quality video of each group (resolution, then frame rate, then file size or length) and selects the rest."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• FFmpeg is looked up on the PATH. If it is installed elsewhere, set the FFmpeg folder in Settings. Install it with: winget install Gyan.FFmpeg."/>
+                                   Text="{Binding [HelpVideoDescription], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpVideoMatch], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpVideoFineTuning], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpVideoDetails], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpVideoAutoSelect], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpFfmpegPath], Source={StaticResource Localization}}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Clean vs delete -->
                 <Border Style="{StaticResource HelpCard}">
                     <StackPanel>
-                        <TextBlock Text="Clean vs. Delete Permanently" Style="{StaticResource HelpTitle}"/>
+                        <TextBlock Text="{Binding [HelpCleanDeleteTitle], Source={StaticResource Localization}}" Style="{StaticResource HelpTitle}"/>
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -154,43 +154,43 @@
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal">
                                         <controls:Icon Geometry="{StaticResource IcoTrash}" Width="15" Height="15" Foreground="{DynamicResource Success}"/>
-                                        <TextBlock Text="Clean (Recycle Bin)" Margin="8,0,0,0" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBlock Text="{Binding [CleanRecycleBin], Source={StaticResource Localization}}" Margin="8,0,0,0" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                                     </StackPanel>
                                     <TextBlock Style="{StaticResource HelpText}" Margin="0,6,0,0" FontSize="12.5"
-                                               Text="Moves the selected files to the Windows Recycle Bin. If something was removed by mistake, open the Recycle Bin and restore it. Recommended for everyday use."/>
+                                               Text="{Binding [HelpCleanDescription], Source={StaticResource Localization}}"/>
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="2" Background="{DynamicResource ContentPanelBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="1" CornerRadius="11" Padding="15,13">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal">
                                         <controls:Icon Geometry="{StaticResource IcoTrash3Fill}" Width="15" Height="15" Foreground="{DynamicResource Danger}"/>
-                                        <TextBlock Text="Delete Permanently" Margin="8,0,0,0" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBlock Text="{Binding [DeletePermanently], Source={StaticResource Localization}}" Margin="8,0,0,0" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                                     </StackPanel>
                                     <TextBlock Style="{StaticResource HelpText}" Margin="0,6,0,0" FontSize="12.5"
-                                               Text="Overwrites the file content with zeros (plus optional random passes) before deleting it. This cannot be undone. Overwriting cannot guarantee removal of every copy on SSDs, cloud-synced folders, versioned or journaling file systems, or network shares."/>
+                                               Text="{Binding [HelpDeleteDescription], Source={StaticResource Localization}}"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
                         <TextBlock Style="{StaticResource Bullet}"
-                                   Text="• The segmented switch above the action button chooses the method for the current mode, and the same preference is used as the default every time the app starts."/>
+                                   Text="{Binding [HelpRemovalMethod], Source={StaticResource Localization}}"/>
                         <TextBlock Style="{StaticResource Bullet}"
-                                   Text="• Every individual and batch removal shows a confirmation first. Canceling leaves files, results and selection unchanged."/>
+                                   Text="{Binding [HelpConfirmRemoval], Source={StaticResource Localization}}"/>
                         <TextBlock Style="{StaticResource Bullet}"
-                                   Text="• Files that cannot be removed (open in another program, read-only media, network shares without a Recycle Bin) are reported in a summary and stay in the list."/>
+                                   Text="{Binding [HelpRemovalFailures], Source={StaticResource Localization}}"/>
                         <TextBlock Style="{StaticResource Bullet}"
-                                   Text="• Groups with fewer than two remaining files disappear automatically. Groups that still have copies keep the same selection logic."/>
+                                   Text="{Binding [HelpGroupsAfterRemoval], Source={StaticResource Localization}}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Troubleshooting -->
                 <Border Style="{StaticResource HelpCard}">
                     <StackPanel>
-                        <TextBlock Text="Tips &amp; troubleshooting" Style="{StaticResource HelpTitle}"/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Nothing found? Add more folders, or choose a looser match level / comparison option (and relax the thresholds and minimum file size in Settings)."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Very large folders take longer. Progress is shown with the current stage and file; you can cancel at any time without changing anything."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Duplicate Files ignores empty files and files smaller than the minimum size. Similar Photos supports JPEG, PNG, BMP, GIF, TIFF and WebP images that Windows can decode."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Similar Videos needs ffmpeg.exe and ffprobe.exe. After installing or moving FFmpeg, restart the app or update the FFmpeg folder in Settings."/>
-                        <TextBlock Style="{StaticResource Bullet}" Text="• Settings are stored in %LocalAppData%\DuplicateFileFinder\settings.json. The app works fully offline and never uploads file names or contents."/>
+                        <TextBlock Text="{Binding [HelpTroubleshootingTitle], Source={StaticResource Localization}}" Style="{StaticResource HelpTitle}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpTipNoResults], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpTipProgress], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpTipSupportedFiles], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpTipFfmpeg], Source={StaticResource Localization}}"/>
+                        <TextBlock Style="{StaticResource Bullet}" Text="{Binding [HelpTipSettings], Source={StaticResource Localization}}"/>
                     </StackPanel>
                 </Border>
 
@@ -202,14 +202,14 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="About Duplicate File Finder" Style="{StaticResource HelpTitle}"/>
-                            <TextBlock Style="{StaticResource HelpText}"><Run Text="Version "/><Run Text="{Binding VersionText, Mode=OneWay}"/><Run Text=" — a local Windows desktop app to find duplicate files, similar photos and similar videos."/></TextBlock>
+                            <TextBlock Text="{Binding [HelpAboutTitle], Source={StaticResource Localization}}" Style="{StaticResource HelpTitle}"/>
+                            <TextBlock Style="{StaticResource HelpText}"><Run Text="{Binding VersionLabel, Mode=OneWay}"/><Run Text="{Binding [HelpAboutDescription], Source={StaticResource Localization}, Mode=OneWay}"/></TextBlock>
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" Margin="18,0,0,0"
                                 Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/sandrogiacom/DuplicateFileFinder">
                             <StackPanel Orientation="Horizontal">
                                 <controls:Icon Geometry="{StaticResource IcoBoxArrowUpRight}" Width="14" Height="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="View on GitHub" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding [ViewOnGitHub], Source={StaticResource Localization}}" Margin="7,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </Grid>

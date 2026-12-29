@@ -37,7 +37,7 @@
                     </StackPanel>
                     <Border Width="1" Background="{DynamicResource HeaderBorder}" Margin="22,4,22,4"/>
                     <StackPanel MinWidth="150">
-                        <TextBlock Text="TOTAL FILE SIZE" Style="{StaticResource StatLabel}"/>
+                        <TextBlock Text="{Binding [TotalFileSize], Source={StaticResource Localization}}" Style="{StaticResource StatLabel}"/>
                         <TextBlock Text="{Binding TotalSizeText}" Style="{StaticResource StatValue}"/>
                         <TextBlock Text="{Binding SelectedSizeText}" Style="{StaticResource StatSub}" Margin="0,-2,0,0"/>
                     </StackPanel>

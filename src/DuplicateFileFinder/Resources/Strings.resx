@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LanguagePortugueseBrazil" xml:space="preserve">
+    <value>Português (Brasil)</value>
+  </data>
+  <data name="LanguageEnglishUnitedStates" xml:space="preserve">
+    <value>English (United States)</value>
+  </data>
+  <data name="NavHome" xml:space="preserve"><value>Home</value></data>
+  <data name="NavDuplicateFiles" xml:space="preserve"><value>Duplicate Files</value></data>
+  <data name="NavSimilarPhotos" xml:space="preserve"><value>Similar Photos</value></data>
+  <data name="NavSimilarVideos" xml:space="preserve"><value>Similar Videos</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="NavHelp" xml:space="preserve"><value>Help</value></data>
+  <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="PrivacyBadge" xml:space="preserve"><value>100% offline &amp; private</value></data>
+  <data name="PrivacyDescription" xml:space="preserve"><value>Files are compared on your PC. Nothing is uploaded.</value></data>
+  <data name="ScanSection" xml:space="preserve"><value>SCAN</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>System</value></data>
+  <data name="ThemeLightHint" xml:space="preserve"><value>Bright and clean</value></data>
+  <data name="ThemeDarkHint" xml:space="preserve"><value>Easy on the eyes</value></data>
+  <data name="ThemeSystemHint" xml:space="preserve"><value>Match Windows</value></data>
+  <data name="OverwriteOnePass" xml:space="preserve"><value>1 pass — fast (zeros only)</value></data>
+  <data name="OverwriteTwoPasses" xml:space="preserve"><value>2 passes — zeros + random data</value></data>
+  <data name="OverwriteThreePasses" xml:space="preserve"><value>3 passes — zeros + 2× random data</value></data>
+  <data name="FolderAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="FolderAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="HomeBadge" xml:space="preserve"><value>Private, offline scanning — nothing leaves your PC</value></data>
+  <data name="HomeTitle" xml:space="preserve"><value>Find what's taking up space</value></data>
+  <data name="HomeDescription" xml:space="preserve"><value>Duplicate File Finder looks through your folders for identical copies, visually similar photos and look-alike videos — then helps you keep the best copy and clean the rest.</value></data>
+  <data name="HomeStartDuplicates" xml:space="preserve"><value>Start with Duplicate Files</value></data>
+  <data name="HomeSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="HomeScanQuestion" xml:space="preserve"><value>What would you like to scan?</value></data>
+  <data name="HomeDuplicateDescription" xml:space="preserve"><value>Find files with identical content — documents, archives, installers, music and more — and clean the extra copies.</value></data>
+  <data name="HomeOpenDuplicates" xml:space="preserve"><value>Open Duplicate Files</value></data>
+  <data name="HomePhotoDescription" xml:space="preserve"><value>Catch burst shots, resized copies, re-saved or slightly edited versions of the same picture, even with different names or formats.</value></data>
+  <data name="HomeOpenPhotos" xml:space="preserve"><value>Open Similar Photos</value></data>
+  <data name="HomeVideoDescription" xml:space="preserve"><value>Spot re-encoded, trimmed or downscaled copies of the same video by comparing key frames extracted with FFmpeg.</value></data>
+  <data name="HomeOpenVideos" xml:space="preserve"><value>Open Similar Videos</value></data>
+  <data name="HomeSafeTitle" xml:space="preserve"><value>Safe by design</value></data>
+  <data name="HomeSafeDescription" xml:space="preserve"><value>Cleaning moves files to the Recycle Bin, so you can always restore them. Permanent delete is optional and asks for confirmation first.</value></data>
+  <data name="HomeReviewCleaning" xml:space="preserve"><value>Review cleaning settings</value></data>
+  <data name="HomeGettingStarted" xml:space="preserve"><value>Getting started</value></data>
+  <data name="HomeGettingStartedDescription" xml:space="preserve"><value>1. Pick a scan mode.  2. Add your folders.  3. Start the scan.  4. Review the groups and use Auto Select to keep the best copy of each one.</value></data>
+  <data name="HomeReadHelp" xml:space="preserve"><value>Read the help page</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsSubtitle" xml:space="preserve"><value>Appearance, scanning, similarity and cleaning options. Changes are saved automatically.</value></data>
+  <data name="AppearanceTitle" xml:space="preserve"><value>Appearance</value></data>
+  <data name="AppearanceHint" xml:space="preserve"><value>Choose a theme. System follows the Windows light/dark setting.</value></data>
+  <data name="LanguageSelectorTitle" xml:space="preserve"><value>Interface language</value></data>
+  <data name="LanguageSelectorHint" xml:space="preserve"><value>Choose the language used throughout the app.</value></data>
+  <data name="ThemeDuplicateTitle" xml:space="preserve"><value>Duplicate Files</value></data>
+  <data name="ThemeDuplicateHint" xml:space="preserve"><value>Choose how files are matched in the Duplicate Files mode. The same option can be picked right before a scan.</value></data>
+  <data name="CompareBy" xml:space="preserve"><value>Compare by</value></data>
+  <data name="SameContent" xml:space="preserve"><value>Same Content</value></data>
+  <data name="SameContentSettingsHint" xml:space="preserve"><value>Exact copies (byte-for-byte SHA-256), whatever their names.</value></data>
+  <data name="SameFileName" xml:space="preserve"><value>Same File Name</value></data>
+  <data name="SameFileNameSettingsHint" xml:space="preserve"><value>Same name and extension, even when the content differs.</value></data>
+  <data name="SameNameAnyExtension" xml:space="preserve"><value>Same Name, Any Extension</value></data>
+  <data name="SameNameAnyExtensionSettingsHint" xml:space="preserve"><value>Same base name with different extensions (report.docx, report.pdf...).</value></data>
+  <data name="ScanningTitle" xml:space="preserve"><value>Scanning</value></data>
+  <data name="ScanningHint" xml:space="preserve"><value>These options apply to all scans.</value></data>
+  <data name="MinimumFileSizeTitle" xml:space="preserve"><value>Minimum file size for duplicates</value></data>
+  <data name="MinimumFileSizeHint" xml:space="preserve"><value>Files smaller than this are ignored when searching for duplicate files (in KB). Set to 0 to also compare empty files. Similar Photos and Similar Videos always scan every supported file.</value></data>
+  <data name="Kilobytes" xml:space="preserve"><value>KB</value></data>
+  <data name="IncludeHiddenTitle" xml:space="preserve"><value>Include hidden and system files</value></data>
+  <data name="IncludeHiddenHint" xml:space="preserve"><value>Also scan files and folders flagged as hidden, and protected operating system files. Leave this off unless you really need it.</value></data>
+  <data name="SimilarPhotosTitle" xml:space="preserve"><value>Similar Photos</value></data>
+  <data name="SimilarPhotosDescription" xml:space="preserve"><value>Photos are compared by visual signature (perceptual hash) and average color, so resized, re-saved, brightened or slightly cropped copies are grouped together.</value></data>
+  <data name="MatchLevel" xml:space="preserve"><value>Match level</value></data>
+  <data name="PhotoMatchHint" xml:space="preserve"><value>Pick how similar two photos must be. Identical compares the complete file content instead of the visual signature.</value></data>
+  <data name="SlightlySimilar" xml:space="preserve"><value>Slightly Similar</value></data>
+  <data name="PhotoSlightlyHint" xml:space="preserve"><value>~80% visual match. Catches resized, re-saved and brightened edits.</value></data>
+  <data name="SomewhatSimilar" xml:space="preserve"><value>Somewhat Similar</value></data>
+  <data name="PhotoSomewhatHint" xml:space="preserve"><value>~88% visual match. Skips loosely related shots.</value></data>
+  <data name="VerySimilar" xml:space="preserve"><value>Very Similar</value></data>
+  <data name="PhotoVeryHint" xml:space="preserve"><value>~94% visual match. Only near-identical pictures.</value></data>
+  <data name="Identical" xml:space="preserve"><value>Identical</value></data>
+  <data name="PhotoIdenticalHint" xml:space="preserve"><value>Byte-for-byte copy. No visual matching.</value></data>
+  <data name="FineTuningOptional" xml:space="preserve"><value>Fine-tuning (optional)</value></data>
+  <data name="FineTuningHint" xml:space="preserve"><value>Move a slider to switch the level to Custom. The sliders are disabled while the level is Identical.</value></data>
+  <data name="SimilarityThreshold" xml:space="preserve"><value>Similarity threshold</value></data>
+  <data name="PhotoThresholdHint" xml:space="preserve"><value>How different the composition of two photos may be (0–20). Lower is stricter; higher groups more loosely related shots. Presets use 12, 8 and 4.</value></data>
+  <data name="ColorTolerance" xml:space="preserve"><value>Color tolerance</value></data>
+  <data name="PhotoColorHint" xml:space="preserve"><value>How far the average colors may drift (brightness, saturation, filters). 0 disables the color check. Default: 24.</value></data>
+  <data name="SimilarVideosTitle" xml:space="preserve"><value>Similar Videos</value></data>
+  <data name="SimilarVideosDescription" xml:space="preserve"><value>Three frames (20%, 50% and 80% of the video) are extracted with FFmpeg and compared. Video files on your PC are never modified.</value></data>
+  <data name="VideoMatchHint" xml:space="preserve"><value>Pick how similar two videos must be. Each level also sets how much their lengths may differ; Identical compares the complete file content.</value></data>
+  <data name="VideoSlightlyHint" xml:space="preserve"><value>±5 s length. Catches re-encodes, trims and edits.</value></data>
+  <data name="VideoSomewhatHint" xml:space="preserve"><value>±2 s length. Balanced for everyday copies.</value></data>
+  <data name="VideoVeryHint" xml:space="preserve"><value>±1 s length. Only near-identical footage.</value></data>
+  <data name="VideoIdenticalHint" xml:space="preserve"><value>Byte-for-byte copy. No frame matching.</value></data>
+  <data name="VideoThresholdHint" xml:space="preserve"><value>How different the sampled frames may be (0–20). Lower is stricter; higher catches more re-encodes and edits. Presets use 12, 8 and 4.</value></data>
+  <data name="DurationTolerance" xml:space="preserve"><value>Duration tolerance</value></data>
+  <data name="DurationToleranceHint" xml:space="preserve"><value>How much the lengths of two similar videos may differ. Presets use ±5 s, ±2 s and ±1 s; 0 requires the same length.</value></data>
+  <data name="VideoColorHint" xml:space="preserve"><value>Allowed average color difference between frames. 0 disables the color check. Default: 24.</value></data>
+  <data name="FfmpegFolderTitle" xml:space="preserve"><value>FFmpeg folder</value></data>
+  <data name="FfmpegFolderHint" xml:space="preserve"><value>Folder that contains ffmpeg.exe and ffprobe.exe. Leave empty to use the version installed on your PATH (for example with "winget install Gyan.FFmpeg").</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse...</value></data>
+  <data name="CleaningSafetyTitle" xml:space="preserve"><value>Cleaning &amp; Safety</value></data>
+  <data name="CleaningSafetyHint" xml:space="preserve"><value>How selected files are removed.</value></data>
+  <data name="ConfirmationAlwaysRequired" xml:space="preserve"><value>Confirmation is always required</value></data>
+  <data name="ConfirmationAlwaysHint" xml:space="preserve"><value>Every individual or batch removal asks for explicit confirmation before files are processed. Canceling leaves files, results and selection unchanged.</value></data>
+  <data name="Required" xml:space="preserve"><value>Required</value></data>
+  <data name="OverwritePassesTitle" xml:space="preserve"><value>Overwrite passes for permanent delete</value></data>
+  <data name="OverwritePassesHint" xml:space="preserve"><value>Before a file is permanently deleted, its content is overwritten with zeros. Extra passes write random data and take longer, but cannot guarantee erasure on every storage device or file system.</value></data>
+  <data name="SafetyNotice" xml:space="preserve"><value>Recycle Bin is the safe default: files can be restored from Windows. Permanent delete is irreversible. On SSDs and cloud-synced folders the overwrite is best-effort, because of wear leveling, snapshots and version history.</value></data>
+  <data name="SettingsFile" xml:space="preserve"><value>Settings file</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open Folder</value></data>
+  <data name="ResetToDefaults" xml:space="preserve"><value>Reset to Defaults</value></data>
+  <data name="SelectFfmpegFolderTitle" xml:space="preserve"><value>Select the folder that contains ffmpeg.exe and ffprobe.exe</value></data>
+  <data name="HelpTitle" xml:space="preserve"><value>Help</value></data>
+  <data name="HelpSubtitle" xml:space="preserve"><value>Everything you need to know to find and clean safely.</value></data>
+  <data name="HelpQuickStart" xml:space="preserve"><value>Quick start</value></data>
+  <data name="HelpChooseMode" xml:space="preserve"><value>Choose a scan mode</value></data>
+  <data name="HelpChooseModeDescription" xml:space="preserve"><value>Duplicate Files finds exact copies. Similar Photos and Similar Videos find look-alike media.</value></data>
+  <data name="HelpAddFolders" xml:space="preserve"><value>Add folders and start the scan</value></data>
+  <data name="HelpAddFoldersDescription" xml:space="preserve"><value>Use the common folders, add any custom folder, or drag and drop folders onto the page. Each custom folder can include or skip subfolders.</value></data>
+  <data name="HelpReview" xml:space="preserve"><value>Review, select and clean</value></data>
+  <data name="HelpReviewDescription" xml:space="preserve"><value>The app never selects the recommended copy of a group. Check the files you no longer need, then click Clean or Delete Permanently and confirm the action.</value></data>
+  <data name="HelpDuplicateDescription" xml:space="preserve"><value>Files are first grouped by size. Only files with the same size are hashed (SHA-256), so exact copies are found quickly without reading every file completely. Files that match are shown as a group on the left, and the copies of the selected group are listed on the right.</value></data>
+  <data name="HelpDuplicateCompare" xml:space="preserve"><value>• Compare by (folder picker or Settings): Same Content groups byte-for-byte identical copies (default); Same File Name groups files with the same name and extension; Same Name, Any Extension groups files such as report.docx, report.pdf and report.png together.</value></data>
+  <data name="HelpDuplicateKeep" xml:space="preserve"><value>• Groups are marked with the copy recommended to keep (KEEP): the oldest file, then the one with the earliest modification date.</value></data>
+  <data name="HelpDuplicateSelect" xml:space="preserve"><value>• Each group has a check box. Clicking it selects every copy except the recommended one; clicking again clears the group.</value></data>
+  <data name="HelpDuplicateFilterSort" xml:space="preserve"><value>• Use Filter to show only Documents, Images, Videos or Other files. Use Sort to order groups by accessed time, name, size, number of duplicates, created or modified time.</value></data>
+  <data name="HelpDuplicateActions" xml:space="preserve"><value>• Right-click any file (or click the three dots) to open it, open its location in Explorer, or request moving it to the Recycle Bin or permanent deletion. Removal requires confirmation.</value></data>
+  <data name="HelpDuplicateOpen" xml:space="preserve"><value>• Double-click a file row to open the file with its default application.</value></data>
+  <data name="HelpPhotoDescription" xml:space="preserve"><value>Every supported image gets a visual signature: a perceptual hash of what the picture looks like, plus its average colors. Two photos are grouped when both are close enough, which catches resized, re-compressed, brightened or slightly edited copies — even when the file names, formats or dimensions differ.</value></data>
+  <data name="HelpPhotoMatch" xml:space="preserve"><value>• Match level (folder picker or Settings): Slightly Similar (~80%, threshold 12), Somewhat Similar (~88%, threshold 8), Very Similar (~94%, threshold 4) and Identical. Identical does not use the visual signature: it groups only photos whose content is byte-for-byte identical (SHA-256), so re-saved or resized copies are not included.</value></data>
+  <data name="HelpPhotoFineTuning" xml:space="preserve"><value>• Fine-tuning in Settings: move the similarity threshold (0–20, lower is stricter) or color tolerance (0–96, 0 disables the color check) sliders to switch the level to Custom.</value></data>
+  <data name="HelpPhotoDetails" xml:space="preserve"><value>• Click a thumbnail to see a larger preview and its details: type, size, created and modified dates, dimensions and bit depth.</value></data>
+  <data name="HelpPhotoAutoSelect" xml:space="preserve"><value>• Auto Select keeps the highest quality photo of each group (resolution first, then bit depth, then file size) and selects the rest. Unselect All clears everything.</value></data>
+  <data name="HelpGroupExpandSort" xml:space="preserve"><value>• Use the chevron on a group to collapse or expand it, and the sort list to order groups by name, size, count, dates, width or height.</value></data>
+  <data name="HelpPhotoPrecision" xml:space="preserve"><value>• If too many unrelated photos are grouped, choose a stricter match level (or lower the threshold or color tolerance). If real copies are missed, choose a looser level (or raise them).</value></data>
+  <data name="HelpVideoDescription" xml:space="preserve"><value>Similar Videos needs FFmpeg. Three frames are extracted from each video (at 20%, 50% and 80% of its length) and compared using the same visual signature used for photos. This finds re-encoded, downscaled or trimmed copies of the same video.</value></data>
+  <data name="HelpVideoMatch" xml:space="preserve"><value>• Match level (folder picker or Settings): Slightly Similar (threshold 12, length within ±5 s), Somewhat Similar (threshold 8, ±2 s), Very Similar (threshold 4, ±1 s) and Identical. The duration tolerance means how different the lengths of two similar videos may be. Identical groups only videos whose content is byte-for-byte identical (SHA-256).</value></data>
+  <data name="HelpVideoFineTuning" xml:space="preserve"><value>• Fine-tuning in Settings: move the similarity threshold (0–20), duration tolerance (0–15 s, 0 requires the same length) or color tolerance (0–96) sliders to switch the level to Custom.</value></data>
+  <data name="HelpVideoDetails" xml:space="preserve"><value>• The detail pane shows the preview frame, resolution, frame rate, length, size and dates of the selected video.</value></data>
+  <data name="HelpVideoAutoSelect" xml:space="preserve"><value>• Auto Select keeps the highest quality video of each group (resolution, then frame rate, then file size or length) and selects the rest.</value></data>
+  <data name="HelpFfmpegPath" xml:space="preserve"><value>• FFmpeg is looked up on the PATH. If it is installed elsewhere, set the FFmpeg folder in Settings. Install it with: winget install Gyan.FFmpeg.</value></data>
+  <data name="HelpCleanDeleteTitle" xml:space="preserve"><value>Clean vs. Delete Permanently</value></data>
+  <data name="CleanRecycleBin" xml:space="preserve"><value>Clean (Recycle Bin)</value></data>
+  <data name="HelpCleanDescription" xml:space="preserve"><value>Moves the selected files to the Windows Recycle Bin. If something was removed by mistake, open the Recycle Bin and restore it. Recommended for everyday use.</value></data>
+  <data name="DeletePermanently" xml:space="preserve"><value>Delete Permanently</value></data>
+  <data name="HelpDeleteDescription" xml:space="preserve"><value>Overwrites the file content with zeros (plus optional random passes) before deleting it. This cannot be undone. Overwriting cannot guarantee removal of every copy on SSDs, cloud-synced folders, versioned or journaling file systems, or network shares.</value></data>
+  <data name="HelpRemovalMethod" xml:space="preserve"><value>• The segmented switch above the action button chooses the method for the current mode, and the same preference is used as the default every time the app starts.</value></data>
+  <data name="HelpConfirmRemoval" xml:space="preserve"><value>• Every individual and batch removal shows a confirmation first. Canceling leaves files, results and selection unchanged.</value></data>
+  <data name="HelpRemovalFailures" xml:space="preserve"><value>• Files that cannot be removed (open in another program, read-only media, network shares without a Recycle Bin) are reported in a summary and stay in the list.</value></data>
+  <data name="HelpGroupsAfterRemoval" xml:space="preserve"><value>• Groups with fewer than two remaining files disappear automatically. Groups that still have copies keep the same selection logic.</value></data>
+  <data name="HelpTroubleshootingTitle" xml:space="preserve"><value>Tips &amp; troubleshooting</value></data>
+  <data name="HelpTipNoResults" xml:space="preserve"><value>• Nothing found? Add more folders, or choose a looser match level / comparison option (and relax the thresholds and minimum file size in Settings).</value></data>
+  <data name="HelpTipProgress" xml:space="preserve"><value>• Very large folders take longer. Progress is shown with the current stage and file; you can cancel at any time without changing anything.</value></data>
+  <data name="HelpTipSupportedFiles" xml:space="preserve"><value>• Duplicate Files ignores empty files and files smaller than the minimum size. Similar Photos supports JPEG, PNG, BMP, GIF, TIFF and WebP images that Windows can decode.</value></data>
+  <data name="HelpTipFfmpeg" xml:space="preserve"><value>• Similar Videos needs ffmpeg.exe and ffprobe.exe. After installing or moving FFmpeg, restart the app or update the FFmpeg folder in Settings.</value></data>
+  <data name="HelpTipSettings" xml:space="preserve"><value>• Settings are stored in %LocalAppData%\DuplicateFileFinder\settings.json. The app works fully offline and never uploads file names or contents.</value></data>
+  <data name="HelpAboutTitle" xml:space="preserve"><value>About Duplicate File Finder</value></data>
+  <data name="HelpAboutDescription" xml:space="preserve"><value> — a local Windows desktop app to find duplicate files, similar photos and similar videos.</value></data>
+  <data name="ViewOnGitHub" xml:space="preserve"><value>View on GitHub</value></data>
+  <data name="BackPreviousResults" xml:space="preserve"><value>Back to previous results</value></data>
+  <data name="ComparisonOptions" xml:space="preserve"><value>Comparison Options</value></data>
+  <data name="FolderPickerDuplicateHint" xml:space="preserve"><value>Choose how files are matched before starting the scan. The same option is available in Settings.</value></data>
+  <data name="FolderPickerSameContentHint" xml:space="preserve"><value>Exact copies (SHA-256)</value></data>
+  <data name="FolderPickerSameNameHint" xml:space="preserve"><value>Same name and extension</value></data>
+  <data name="FolderPickerSameBaseNameHint" xml:space="preserve"><value>e.g. report.docx and report.pdf</value></data>
+  <data name="FolderPickerPhotoHint" xml:space="preserve"><value>Choose how similar two photos must be. Fine-tune the numeric thresholds in Settings if needed.</value></data>
+  <data name="Photo80Hint" xml:space="preserve"><value>~80% visual match</value></data>
+  <data name="Photo88Hint" xml:space="preserve"><value>~88% visual match</value></data>
+  <data name="Photo94Hint" xml:space="preserve"><value>~94% visual match</value></data>
+  <data name="ByteForByteCopy" xml:space="preserve"><value>Byte-for-byte copy</value></data>
+  <data name="FolderPickerVideoHint" xml:space="preserve"><value>Choose how similar two videos must be, including how much their lengths may differ. Fine-tune in Settings if needed.</value></data>
+  <data name="Video5SecondsHint" xml:space="preserve"><value>±5 s length · catches edits</value></data>
+  <data name="Video2SecondsHint" xml:space="preserve"><value>±2 s length · balanced</value></data>
+  <data name="Video1SecondHint" xml:space="preserve"><value>±1 s length · near copies</value></data>
+  <data name="CommonFolders" xml:space="preserve"><value>Common Folders</value></data>
+  <data name="CommonFoldersHint" xml:space="preserve"><value>Add the folders you want to scan. They are added as a whole, together with their subfolders.</value></data>
+  <data name="CustomFolders" xml:space="preserve"><value>Custom Folders</value></data>
+  <data name="CustomFoldersHint" xml:space="preserve"><value>Any folder on your PC or on a drive. Each folder keeps its own subfolder setting.</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Add Folder...</value></data>
+  <data name="NoFoldersYet" xml:space="preserve"><value>No folders added yet</value></data>
+  <data name="NoFoldersHint" xml:space="preserve"><value>Pick a common folder above, click "Add Folder...", or drag and drop folders here.</value></data>
+  <data name="Subfolders" xml:space="preserve"><value>Subfolders</value></data>
+  <data name="RemoveFolder" xml:space="preserve"><value>Remove this folder</value></data>
+  <data name="FoldersReadOnly" xml:space="preserve"><value>Folders are read only — nothing is changed until you clean or delete files.</value></data>
+  <data name="StartScan" xml:space="preserve"><value>Start Scan</value></data>
+  <data name="CancelScan" xml:space="preserve"><value>Cancel Scan</value></data>
+  <data name="TotalFileSize" xml:space="preserve"><value>TOTAL FILE SIZE</value></data>
+  <data name="FilterLabel" xml:space="preserve"><value>Filter:</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Sort:</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="Folders" xml:space="preserve"><value>Folders</value></data>
+  <data name="FoldersTooltip" xml:space="preserve"><value>Go back to the folder list to add or remove folders</value></data>
+  <data name="KeepRecommendedTooltip" xml:space="preserve"><value>Keep the recommended copy and select all the others</value></data>
+  <data name="NoGroups" xml:space="preserve"><value>No groups to show</value></data>
+  <data name="AdjustFilter" xml:space="preserve"><value>Adjust the filter or add more folders.</value></data>
+  <data name="SelectGroup" xml:space="preserve"><value>Select a group on the left</value></data>
+  <data name="GroupFilesDescription" xml:space="preserve"><value>Its files will be listed here so you can choose which copies to clean.</value></data>
+  <data name="SelectCopies" xml:space="preserve"><value>Select Copies</value></data>
+  <data name="SelectCopiesTooltip" xml:space="preserve"><value>Select every copy except the recommended one to keep, in all groups</value></data>
+  <data name="OpenFile" xml:space="preserve"><value>Open File</value></data>
+  <data name="OpenFileLocation" xml:space="preserve"><value>Open File Location</value></data>
+  <data name="MoveToRecycleBin" xml:space="preserve"><value>Move to Recycle Bin</value></data>
+  <data name="SelectFileForCleaning" xml:space="preserve"><value>Select this file for cleaning</value></data>
+  <data name="RecommendedCopy" xml:space="preserve"><value>Recommended copy to keep</value></data>
+  <data name="KeepLabel" xml:space="preserve"><value>KEEP</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>More actions</value></data>
+  <data name="RecycleBin" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="RecycleBinTooltip" xml:space="preserve"><value>Move selected files to the Recycle Bin (recoverable)</value></data>
+  <data name="DeletePermanentlyTooltip" xml:space="preserve"><value>Overwrite the selected files and delete them permanently</value></data>
+  <data name="PleaseWaitLargeFiles" xml:space="preserve"><value>Please wait, this may take a moment for large files.</value></data>
+  <data name="SortGroupHint" xml:space="preserve"><value>Groups are expanded by default. Use the chevron to collapse one.</value></data>
+  <data name="AutoSelect" xml:space="preserve"><value>Auto Select</value></data>
+  <data name="AutoSelectTooltip" xml:space="preserve"><value>Keep the highest quality file of every group and select all the others</value></data>
+  <data name="UnselectAll" xml:space="preserve"><value>Unselect All</value></data>
+  <data name="UnselectAllTooltip" xml:space="preserve"><value>Clear the selection of every file</value></data>
+  <data name="KeepBestTooltip" xml:space="preserve"><value>Keep the best file and select the other copies</value></data>
+  <data name="ExpandCollapseTooltip" xml:space="preserve"><value>Expand or collapse this group</value></data>
+  <data name="BestKeptAutomatically" xml:space="preserve"><value>Best kept automatically</value></data>
+  <data name="BestLabel" xml:space="preserve"><value>BEST</value></data>
+  <data name="SelectThisFile" xml:space="preserve"><value>Select this file</value></data>
+  <data name="NoFileSelected" xml:space="preserve"><value>No file selected</value></data>
+  <data name="ClickThumbnailDetails" xml:space="preserve"><value>Click a thumbnail to see its preview and details.</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="Dimension" xml:space="preserve"><value>Dimensions</value></data>
+  <data name="BitDepth" xml:space="preserve"><value>Bit depth</value></data>
+  <data name="Resolution" xml:space="preserve"><value>Resolution</value></data>
+  <data name="FrameRate" xml:space="preserve"><value>Frame rate</value></data>
+  <data name="Length" xml:space="preserve"><value>Length</value></data>
+  <data name="OpenLocation" xml:space="preserve"><value>Open Location</value></data>
+  <data name="ProgressStageLookingForFiles" xml:space="preserve"><value>Looking for files</value></data>
+  <data name="ProgressStageLookingForPhotos" xml:space="preserve"><value>Looking for photos</value></data>
+  <data name="ProgressStageLookingForVideos" xml:space="preserve"><value>Looking for videos</value></data>
+  <data name="ProgressStageCheckingVideoTools" xml:space="preserve"><value>Checking video tools</value></data>
+  <data name="ProgressStageAnalyzingPhotos" xml:space="preserve"><value>Analyzing photos</value></data>
+  <data name="ProgressStageAnalyzingVideos" xml:space="preserve"><value>Analyzing videos</value></data>
+  <data name="ProgressStageComparingFileSizes" xml:space="preserve"><value>Comparing file sizes</value></data>
+  <data name="ProgressStageComparingFileContents" xml:space="preserve"><value>Comparing file contents</value></data>
+  <data name="ProgressStageComparingBaseNames" xml:space="preserve"><value>Comparing base names</value></data>
+  <data name="ProgressStageComparingFileNames" xml:space="preserve"><value>Comparing file names</value></data>
+  <data name="ProgressStageComparingPhotos" xml:space="preserve"><value>Comparing photos</value></data>
+  <data name="ProgressStageComparingVideos" xml:space="preserve"><value>Comparing videos</value></data>
+  <data name="ProgressStageBuildingResults" xml:space="preserve"><value>Building results</value></data>
+  <data name="ProgressStageFinishingUp" xml:space="preserve"><value>Finishing up</value></data>
+  <data name="ProgressScanningSelectedFolders" xml:space="preserve"><value>Scanning the selected folders...</value></data>
+  <data name="ProgressFilesFound" xml:space="preserve"><value>{0:N0} files found...</value></data>
+  <data name="ProgressMeasuringFiles" xml:space="preserve"><value>Measuring {0:N0} of {1:N0} files...</value></data>
+  <data name="ProgressNoFilesWithMatchingSizes" xml:space="preserve"><value>No files with matching sizes were found</value></data>
+  <data name="ProgressFilesWithMatchingSize" xml:space="preserve"><value>{0:N0} files have a matching size</value></data>
+  <data name="ProgressCheckingCandidateFiles" xml:space="preserve"><value>Checking {0:N0} of {1:N0} candidate files...</value></data>
+  <data name="ProgressVerifyingFullContent" xml:space="preserve"><value>Verifying full content: {0:N0} of {1:N0} files...</value></data>
+  <data name="ProgressPrefixComparisonFinished" xml:space="preserve"><value>Prefix comparison finished</value></data>
+  <data name="ProgressPreparingDuplicateGroups" xml:space="preserve"><value>Preparing duplicate groups...</value></data>
+  <data name="ProgressDuplicateGroupsFound" xml:space="preserve"><value>{0:N0} duplicate groups found</value></data>
+  <data name="ProgressGroupingByBaseName" xml:space="preserve"><value>Grouping {0:N0} files by name without extension...</value></data>
+  <data name="ProgressGroupingByFileName" xml:space="preserve"><value>Grouping {0:N0} files by file name...</value></data>
+  <data name="ProgressPreparingSimilarFileGroups" xml:space="preserve"><value>Preparing similar file groups...</value></data>
+  <data name="ProgressSimilarFileGroupsFound" xml:space="preserve"><value>{0:N0} similar file groups found</value></data>
+  <data name="ProgressNoPhotosFound" xml:space="preserve"><value>No photos were found in the selected folders</value></data>
+  <data name="ProgressCreatingPhotoSignatures" xml:space="preserve"><value>Creating visual signatures for {0:N0} photos...</value></data>
+  <data name="ProgressPhotosAnalyzed" xml:space="preserve"><value>Analyzed {0:N0} of {1:N0} photos...</value></data>
+  <data name="ProgressPhotosAnalyzedWithErrors" xml:space="preserve"><value>Analyzed {0:N0} of {1:N0} photos ({2:N0} could not be read)</value></data>
+  <data name="ProgressLookingForIdenticalPhotoFiles" xml:space="preserve"><value>Looking for identical photo files...</value></data>
+  <data name="ProgressCheckingPhotoContent" xml:space="preserve"><value>Checking file content: {0:N0} of {1:N0} photos...</value></data>
+  <data name="ProgressLookingForSimilarPhotos" xml:space="preserve"><value>Looking for visually similar photos...</value></data>
+  <data name="ProgressIdenticalPhotoGroupsFound" xml:space="preserve"><value>{0:N0} identical photo groups found</value></data>
+  <data name="ProgressPhotoGroupsFound" xml:space="preserve"><value>{0:N0} similar photo groups found</value></data>
+  <data name="ProgressLookingForFfmpeg" xml:space="preserve"><value>Looking for FFmpeg...</value></data>
+  <data name="ProgressNoVideosFound" xml:space="preserve"><value>No videos were found in the selected folders</value></data>
+  <data name="ProgressExtractingVideoFrames" xml:space="preserve"><value>Extracting key frames from {0:N0} videos...</value></data>
+  <data name="ProgressVideosAnalyzed" xml:space="preserve"><value>Analyzed {0:N0} of {1:N0} videos...</value></data>
+  <data name="ProgressVideosAnalyzedWithErrors" xml:space="preserve"><value>Analyzed {0:N0} of {1:N0} videos ({2:N0} could not be read)</value></data>
+  <data name="ProgressLookingForIdenticalVideoFiles" xml:space="preserve"><value>Looking for identical video files...</value></data>
+  <data name="ProgressLookingForSimilarVideos" xml:space="preserve"><value>Looking for visually similar videos...</value></data>
+  <data name="ProgressIdenticalVideoGroupsFound" xml:space="preserve"><value>{0:N0} identical video groups found</value></data>
+  <data name="ProgressSimilarVideoGroupsFound" xml:space="preserve"><value>{0:N0} similar video groups found</value></data>
+  <data name="FfmpegNotFoundStatus" xml:space="preserve"><value>FFmpeg was not found. Similar Videos needs ffmpeg.exe. Install it with "winget install Gyan.FFmpeg" or point to the folder below.</value></data>
+  <data name="FfmpegReadyStatus" xml:space="preserve"><value>FFmpeg ready: {0}</value></data>
+  <data name="ThemeLightDescription" xml:space="preserve"><value>Light appearance</value></data>
+  <data name="ThemeDarkDescription" xml:space="preserve"><value>Dark appearance</value></data>
+  <data name="ThemeFollowingWindowsDark" xml:space="preserve"><value>Following Windows (currently dark)</value></data>
+  <data name="ThemeFollowingWindowsLight" xml:space="preserve"><value>Following Windows (currently light)</value></data>
+  <data name="ThemeDescriptionCustom" xml:space="preserve"><value>Custom</value></data>
+  <data name="ModeDuplicateTitle" xml:space="preserve"><value>Duplicate Files</value></data>
+  <data name="ModePhotoTitle" xml:space="preserve"><value>Similar Photos</value></data>
+  <data name="ModeVideoTitle" xml:space="preserve"><value>Similar Videos</value></data>
+  <data name="ModeDuplicateFolderSubtitle" xml:space="preserve"><value>Add folders to find duplicate or similarly named files. Click "Start Scan" when ready.</value></data>
+  <data name="ModePhotoFolderSubtitle" xml:space="preserve"><value>Add folders to find visually similar photos. Click "Start Scan" when ready.</value></data>
+  <data name="ModeVideoFolderSubtitle" xml:space="preserve"><value>Add folders to find visually similar videos. Click "Start Scan" when ready.</value></data>
+  <data name="ModeDuplicateResultsSubtitle" xml:space="preserve"><value>Select duplicate files to clean</value></data>
+  <data name="ModePhotoResultsSubtitle" xml:space="preserve"><value>Select similar photos to delete</value></data>
+  <data name="ModeVideoResultsSubtitle" xml:space="preserve"><value>Select similar videos to delete</value></data>
+  <data name="ModeScanningDuplicates" xml:space="preserve"><value>Scanning for duplicate files...</value></data>
+  <data name="ModeScanningPhotos" xml:space="preserve"><value>Scanning for similar photos...</value></data>
+  <data name="ModeScanningVideos" xml:space="preserve"><value>Scanning for similar videos...</value></data>
+  <data name="ModeDuplicatesFoundLabel" xml:space="preserve"><value>DUPLICATES FOUND</value></data>
+  <data name="ModeFilesFoundLabel" xml:space="preserve"><value>FILES FOUND</value></data>
+  <data name="ModeDuplicateByFileNameHint" xml:space="preserve"><value>Files are grouped by their file name (extension included), whatever their content.</value></data>
+  <data name="ModeDuplicateByBaseNameHint" xml:space="preserve"><value>Files are grouped by their name without the extension, whatever the extension or content.</value></data>
+  <data name="ModeDuplicateByContentHint" xml:space="preserve"><value>Files are compared by size and content hash to find exact copies.</value></data>
+  <data name="ModePhotoExactHint" xml:space="preserve"><value>Only photos with byte-for-byte identical content are grouped in this scan.</value></data>
+  <data name="ModePhotoVisualHint" xml:space="preserve"><value>Each photo gets a visual signature that is compared with the others.</value></data>
+  <data name="ModeVideoExactHint" xml:space="preserve"><value>Only videos with byte-for-byte identical content are grouped in this scan.</value></data>
+  <data name="ModeVideoVisualHint" xml:space="preserve"><value>Key frames are extracted with FFmpeg and compared with the other videos.</value></data>
+  <data name="SortAccessedTime" xml:space="preserve"><value>Accessed Time</value></data>
+  <data name="SortFileName" xml:space="preserve"><value>File Name</value></data>
+  <data name="SortFileSize" xml:space="preserve"><value>File Size</value></data>
+  <data name="SortNumberOfDuplicates" xml:space="preserve"><value>Number of Duplicates</value></data>
+  <data name="SortCreatedTime" xml:space="preserve"><value>Created Time</value></data>
+  <data name="SortModifiedTime" xml:space="preserve"><value>Modified Time</value></data>
+  <data name="SortWidth" xml:space="preserve"><value>Width</value></data>
+  <data name="SortHeight" xml:space="preserve"><value>Height</value></data>
+  <data name="FilterAllFiles" xml:space="preserve"><value>All Files</value></data>
+  <data name="FilterDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="FilterImages" xml:space="preserve"><value>Images</value></data>
+  <data name="FilterVideos" xml:space="preserve"><value>Videos</value></data>
+  <data name="FilterOthers" xml:space="preserve"><value>Others</value></data>
+  <data name="SelectedCountLabel" xml:space="preserve"><value>{0:N0} Selected</value></data>
+  <data name="NoFilesSelected" xml:space="preserve"><value>No files selected</value></data>
+  <data name="SelectedFilesSummary" xml:space="preserve"><value>{0:N0} files selected  •  {1}</value></data>
+  <data name="SortDescendingTooltip" xml:space="preserve"><value>Sorted descending. Click to sort ascending.</value></data>
+  <data name="SortAscendingTooltip" xml:space="preserve"><value>Sorted ascending. Click to sort descending.</value></data>
+  <data name="EmptyDuplicateFileNameTitle" xml:space="preserve"><value>No files with matching names found</value></data>
+  <data name="EmptyDuplicateFileNameMessage" xml:space="preserve"><value>No two files share the same name in the selected folders. Try adding more folders, or switch to "Same name, any extension" or "Same content".</value></data>
+  <data name="EmptyDuplicateBaseNameTitle" xml:space="preserve"><value>No files with matching base names found</value></data>
+  <data name="EmptyDuplicateBaseNameMessage" xml:space="preserve"><value>No two files share the same name (ignoring the extension) in the selected folders. Try adding more folders or switching the comparison option.</value></data>
+  <data name="EmptyDuplicateContentTitle" xml:space="preserve"><value>No duplicate files found</value></data>
+  <data name="EmptyDuplicateContentMessage" xml:space="preserve"><value>Every file in the selected folders is unique. Try adding more folders, lowering the minimum file size in Settings, or switching the comparison option.</value></data>
+  <data name="EmptyIdenticalPhotosTitle" xml:space="preserve"><value>No identical photos found</value></data>
+  <data name="EmptyIdenticalPhotosMessage" xml:space="preserve"><value>No two photos have byte-for-byte identical content. Try another match level (Slightly, Somewhat or Very similar) or add more folders.</value></data>
+  <data name="EmptySimilarPhotosTitle" xml:space="preserve"><value>No similar photos found</value></data>
+  <data name="EmptySimilarPhotosMessage" xml:space="preserve"><value>Try adding more folders or choosing a looser match level (Slightly or Somewhat similar).</value></data>
+  <data name="EmptyIdenticalVideosTitle" xml:space="preserve"><value>No identical videos found</value></data>
+  <data name="EmptyIdenticalVideosMessage" xml:space="preserve"><value>No two videos have byte-for-byte identical content. Try another match level (Slightly, Somewhat or Very similar) or add more folders.</value></data>
+  <data name="EmptySimilarVideosTitle" xml:space="preserve"><value>No similar videos found</value></data>
+  <data name="EmptySimilarVideosMessage" xml:space="preserve"><value>Try adding more folders or choosing a looser match level (Slightly or Somewhat similar).</value></data>
+  <data name="EmptyFilteredDuplicatesTitle" xml:space="preserve"><value>No duplicates match this filter</value></data>
+  <data name="EmptyFilteredDuplicatesMessage" xml:space="preserve"><value>Choose another file type under Filter, or select "All Files" to see every group.</value></data>
+  <data name="PrimaryActionClean" xml:space="preserve"><value>Clean</value></data>
+  <data name="PrimaryActionDeletePermanently" xml:space="preserve"><value>Delete Permanently</value></data>
+  <data name="PermanentActionTooltip" xml:space="preserve"><value>Permanently delete the selected files (overwritten on disk, cannot be undone)</value></data>
+  <data name="RecycleActionTooltip" xml:space="preserve"><value>Move the selected files to the Recycle Bin</value></data>
+  <data name="PermanentRemovalHint" xml:space="preserve"><value>Permanent delete overwrites the files on disk and cannot be undone.</value></data>
+  <data name="RecycleRemovalHint" xml:space="preserve"><value>Cleaned files go to the Recycle Bin and can be restored if needed.</value></data>
+  <data name="BusyConfirmingRemoval" xml:space="preserve"><value>Confirming removal...</value></data>
+  <data name="BusyDeletingSelectedFiles" xml:space="preserve"><value>Deleting selected files...</value></data>
+  <data name="BusyMovingFilesToRecycleBin" xml:space="preserve"><value>Moving selected files to the Recycle Bin...</value></data>
+  <data name="BusyDeletingFileProgress" xml:space="preserve"><value>Deleting file {0:N0} of {1:N0}...</value></data>
+  <data name="BusyMovingFileProgress" xml:space="preserve"><value>Moving file {0:N0} of {1:N0} to the Recycle Bin...</value></data>
+  <data name="DialogNoFoldersTitle" xml:space="preserve"><value>No folders to scan</value></data>
+  <data name="DialogNoFoldersMessage" xml:space="preserve"><value>The folders in the list no longer exist. Add a folder and try again.</value></data>
+  <data name="DialogFfmpegRequiredTitle" xml:space="preserve"><value>FFmpeg is required for Similar Videos</value></data>
+  <data name="DialogFfmpegRequiredMessage" xml:space="preserve"><value>After installing FFmpeg, restart the app or enter the FFmpeg folder in Settings.</value></data>
+  <data name="DialogScanFailedTitle" xml:space="preserve"><value>Could not complete the {0} scan</value></data>
+  <data name="DialogUnexpectedScanError" xml:space="preserve"><value>An unexpected error occurred while scanning.</value></data>
+  <data name="DialogDeleteSelectedTitle" xml:space="preserve"><value>Delete selected files permanently?</value></data>
+  <data name="DialogDeleteSelectedMessage" xml:space="preserve"><value>The selected files will be overwritten on disk and then deleted. This cannot be undone.</value></data>
+  <data name="DialogCleanSelectedTitle" xml:space="preserve"><value>Clean selected files?</value></data>
+  <data name="DialogCleanSelectedMessage" xml:space="preserve"><value>The selected files will be moved to the Recycle Bin. You can restore them from there if you change your mind.</value></data>
+  <data name="DialogFilesCount" xml:space="preserve"><value>Files: {0:N0}</value></data>
+  <data name="DialogSpaceToBeFreed" xml:space="preserve"><value>Space to be freed: {0}</value></data>
+  <data name="DialogSpaceToBeReclaimed" xml:space="preserve"><value>Space to be reclaimed: {0}</value></data>
+  <data name="DialogDeleteSelectedButton" xml:space="preserve"><value>Delete Permanently</value></data>
+  <data name="DialogCancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DialogCleanButton" xml:space="preserve"><value>Clean</value></data>
+  <data name="DialogMoveFileTitle" xml:space="preserve"><value>Move this file to the Recycle Bin?</value></data>
+  <data name="DialogMoveFileMessage" xml:space="preserve"><value>"{0}" will be moved to the Recycle Bin. You can restore it from there if you change your mind.</value></data>
+  <data name="DialogSize" xml:space="preserve"><value>Size: {0}</value></data>
+  <data name="DialogDeleteFileTitle" xml:space="preserve"><value>Delete this file permanently?</value></data>
+  <data name="DialogDeleteFileMessage" xml:space="preserve"><value>"{0}" will be overwritten on disk and then deleted. This cannot be undone.</value></data>
+  <data name="ToastRemovedFiles" xml:space="preserve"><value>{0}: {1:N0} files ({2})</value></data>
+  <data name="ToastDeleteAction" xml:space="preserve"><value>Deleted</value></data>
+  <data name="ToastRecycleAction" xml:space="preserve"><value>Moved to the Recycle Bin</value></data>
+  <data name="ToastMoveFile" xml:space="preserve"><value>Moved "{0}" to the Recycle Bin ({1})</value></data>
+  <data name="DialogSomeFilesFailedTitle" xml:space="preserve"><value>Some files could not be removed</value></data>
+  <data name="DialogFilesFailedTitle" xml:space="preserve"><value>The files could not be removed</value></data>
+  <data name="DialogFilesFailedMessage" xml:space="preserve"><value>{0:N0} files could not be removed.</value></data>
+  <data name="DialogMoveFailedTitle" xml:space="preserve"><value>Could not move the file</value></data>
+  <data name="DialogMoveFailedMessage" xml:space="preserve"><value>"{0}" could not be moved to the Recycle Bin.</value></data>
+  <data name="RemovalRecycleBinUnavailable" xml:space="preserve"><value>The Recycle Bin is unavailable (error 0x{0}).</value></data>
+  <data name="RemovalWindowsDeniedSource" xml:space="preserve"><value>Windows denied access to the source file (error 0x{0}).</value></data>
+  <data name="RemovalWindowsDeniedDestination" xml:space="preserve"><value>Windows denied access to the Recycle Bin destination (error 0x{0}).</value></data>
+  <data name="RemovalFileInUse" xml:space="preserve"><value>The file is in use by another process (error 0x{0}).</value></data>
+  <data name="RemovalFileMissing" xml:space="preserve"><value>The file no longer exists.</value></data>
+  <data name="RemovalOperationCancelled" xml:space="preserve"><value>The operation was cancelled (error 0x{0}).</value></data>
+  <data name="RemovalRequiresElevation" xml:space="preserve"><value>Windows requires elevated permissions for this operation (error 0x{0}); the app will not elevate automatically.</value></data>
+  <data name="RemovalFileTooLarge" xml:space="preserve"><value>The file is too large for the Recycle Bin (error 0x{0}).</value></data>
+  <data name="RemovalFileTooDeep" xml:space="preserve"><value>The item is too deep in the folder hierarchy for the Recycle Bin (error 0x{0}).</value></data>
+  <data name="RemovalRecycleConfirmationFailed" xml:space="preserve"><value>Windows did not confirm moving the file to the Recycle Bin (error 0x{0}).</value></data>
+  <data name="RemovalRecycleFailed" xml:space="preserve"><value>Windows could not move the file to the Recycle Bin (error 0x{0}).</value></data>
+  <data name="ProgressStagePreparingScan" xml:space="preserve"><value>Preparing scan</value></data>
+  <data name="SelectedSizeLabel" xml:space="preserve"><value>Selected: {0}</value></data>
+  <data name="GroupDuplicateSummary" xml:space="preserve"><value>{0:N0} Files / {1}</value></data>
+  <data name="GroupSimilarSummary" xml:space="preserve"><value>{0:N0} Files - {1}</value></data>
+  <data name="BitDepthValue" xml:space="preserve"><value>{0}-bit Color</value></data>
+  <data name="PhotoSummarySlightly" xml:space="preserve"><value>Slightly similar: about 80% visual match (threshold {0}, color tolerance {1}). Groups resized, re-saved, brightened or slightly edited photos.</value></data>
+  <data name="PhotoSummarySomewhat" xml:space="preserve"><value>Somewhat similar: about 88% visual match (threshold {0}, color tolerance {1}). Stricter: skips loosely related shots.</value></data>
+  <data name="PhotoSummaryVery" xml:space="preserve"><value>Very similar: about 94% visual match (threshold {0}, color tolerance {1}). Only near-identical pictures are grouped.</value></data>
+  <data name="PhotoSummaryIdentical" xml:space="preserve"><value>Identical: only files with exactly the same content (byte-for-byte SHA-256) are grouped. Resized, re-saved or brightened copies are not included.</value></data>
+  <data name="PhotoSummaryCustom" xml:space="preserve"><value>Custom: visual threshold {0}, color tolerance {1}. Fine-tune the sliders in Settings.</value></data>
+  <data name="VideoSummarySlightly" xml:space="preserve"><value>Slightly similar: frame threshold {0}, {1}, color tolerance {2}. Catches re-encodes, trims and edited versions.</value></data>
+  <data name="VideoSummarySomewhat" xml:space="preserve"><value>Somewhat similar: frame threshold {0}, {1}, color tolerance {2}. Balanced for everyday copies.</value></data>
+  <data name="VideoSummaryVery" xml:space="preserve"><value>Very similar: frame threshold {0}, {1}, color tolerance {2}. Only near-identical footage is grouped.</value></data>
+  <data name="VideoSummaryIdentical" xml:space="preserve"><value>Identical: only files with exactly the same content (byte-for-byte SHA-256) are grouped. Re-encoded, downscaled or trimmed copies are not included.</value></data>
+  <data name="VideoSummaryCustom" xml:space="preserve"><value>Custom: frame threshold {0}, {1}, color tolerance {2}. Fine-tune the sliders in Settings.</value></data>
+  <data name="DurationSameLength" xml:space="preserve"><value>same length</value></data>
+  <data name="DurationWithin" xml:space="preserve"><value>length within ±{0} s</value></data>
+  <data name="DuplicateSummarySameFileName" xml:space="preserve"><value>Same file name: files with the same name (extension included) anywhere in the scanned folders are grouped, even when their content differs.</value></data>
+  <data name="DuplicateSummarySameBaseName" xml:space="preserve"><value>Same name, any extension: files whose names match without the extension (for example report.docx, report.pdf and report.png) are grouped.</value></data>
+  <data name="DuplicateSummarySameContent" xml:space="preserve"><value>Same content: only byte-for-byte identical copies are grouped (SHA-256), whatever their names.</value></data>
+  <data name="ResetSettingsTitle" xml:space="preserve"><value>Reset all settings?</value></data>
+  <data name="ResetSettingsMessage" xml:space="preserve"><value>Theme, scanning, similarity and cleaning options will be restored to their default values.</value></data>
+  <data name="ResetSettingsButton" xml:space="preserve"><value>Reset</value></data>
+  <data name="ResetSettingsToast" xml:space="preserve"><value>Settings were reset to their defaults</value></data>
+  <data name="FrameRateValue" xml:space="preserve"><value>{0:0.##} fps</value></data>
+  <data name="DialogOkButton" xml:space="preserve"><value>OK</value></data>
+  <data name="SelectFolderToScan" xml:space="preserve"><value>Select a folder to scan</value></data>
+</root>

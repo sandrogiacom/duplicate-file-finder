@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LanguagePortugueseBrazil" xml:space="preserve">
+    <value>Português (Brasil)</value>
+  </data>
+  <data name="LanguageEnglishUnitedStates" xml:space="preserve">
+    <value>English (United States)</value>
+  </data>
+  <data name="NavHome" xml:space="preserve"><value>Início</value></data>
+  <data name="NavDuplicateFiles" xml:space="preserve"><value>Arquivos duplicados</value></data>
+  <data name="NavSimilarPhotos" xml:space="preserve"><value>Fotos semelhantes</value></data>
+  <data name="NavSimilarVideos" xml:space="preserve"><value>Vídeos semelhantes</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="NavHelp" xml:space="preserve"><value>Ajuda</value></data>
+  <data name="Version" xml:space="preserve"><value>Versão</value></data>
+  <data name="PrivacyBadge" xml:space="preserve"><value>100% offline e privado</value></data>
+  <data name="PrivacyDescription" xml:space="preserve"><value>Os arquivos são comparados no seu PC. Nada é enviado.</value></data>
+  <data name="ScanSection" xml:space="preserve"><value>BUSCAR</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Escuro</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="ThemeLightHint" xml:space="preserve"><value>Claro e arejado</value></data>
+  <data name="ThemeDarkHint" xml:space="preserve"><value>Mais confortável para os olhos</value></data>
+  <data name="ThemeSystemHint" xml:space="preserve"><value>Seguir o Windows</value></data>
+  <data name="OverwriteOnePass" xml:space="preserve"><value>1 passada — rápida (somente zeros)</value></data>
+  <data name="OverwriteTwoPasses" xml:space="preserve"><value>2 passadas — zeros + dados aleatórios</value></data>
+  <data name="OverwriteThreePasses" xml:space="preserve"><value>3 passadas — zeros + 2× dados aleatórios</value></data>
+  <data name="FolderAdd" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="FolderAdded" xml:space="preserve"><value>Adicionada</value></data>
+  <data name="HomeBadge" xml:space="preserve"><value>Busca privada e offline — nada sai do seu PC</value></data>
+  <data name="HomeTitle" xml:space="preserve"><value>Descubra o que está ocupando espaço</value></data>
+  <data name="HomeDescription" xml:space="preserve"><value>O Duplicate File Finder procura cópias idênticas, fotos visualmente semelhantes e vídeos parecidos nas suas pastas — e ajuda você a manter a melhor cópia e remover as demais.</value></data>
+  <data name="HomeStartDuplicates" xml:space="preserve"><value>Começar por Arquivos duplicados</value></data>
+  <data name="HomeSettings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="HomeScanQuestion" xml:space="preserve"><value>O que você quer buscar?</value></data>
+  <data name="HomeDuplicateDescription" xml:space="preserve"><value>Encontre arquivos com conteúdo idêntico — documentos, arquivos compactados, instaladores, músicas e outros — e remova as cópias extras.</value></data>
+  <data name="HomeOpenDuplicates" xml:space="preserve"><value>Abrir Arquivos duplicados</value></data>
+  <data name="HomePhotoDescription" xml:space="preserve"><value>Encontre fotos em sequência, redimensionadas, salvas novamente ou levemente editadas, mesmo com nomes ou formatos diferentes.</value></data>
+  <data name="HomeOpenPhotos" xml:space="preserve"><value>Abrir Fotos semelhantes</value></data>
+  <data name="HomeVideoDescription" xml:space="preserve"><value>Encontre cópias recodificadas, cortadas ou reduzidas do mesmo vídeo comparando quadros-chave extraídos com o FFmpeg.</value></data>
+  <data name="HomeOpenVideos" xml:space="preserve"><value>Abrir Vídeos semelhantes</value></data>
+  <data name="HomeSafeTitle" xml:space="preserve"><value>Segurança desde o início</value></data>
+  <data name="HomeSafeDescription" xml:space="preserve"><value>A limpeza move os arquivos para a Lixeira, de onde você pode restaurá-los. A exclusão permanente é opcional e sempre pede confirmação.</value></data>
+  <data name="HomeReviewCleaning" xml:space="preserve"><value>Revisar configurações de limpeza</value></data>
+  <data name="HomeGettingStarted" xml:space="preserve"><value>Primeiros passos</value></data>
+  <data name="HomeGettingStartedDescription" xml:space="preserve"><value>1. Escolha um tipo de busca.  2. Adicione suas pastas.  3. Inicie a busca.  4. Revise os grupos e use Seleção automática para manter a melhor cópia de cada um.</value></data>
+  <data name="HomeReadHelp" xml:space="preserve"><value>Leia a ajuda</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Configurações</value></data>
+  <data name="SettingsSubtitle" xml:space="preserve"><value>Opções de aparência, busca, semelhança e limpeza. As alterações são salvas automaticamente.</value></data>
+  <data name="AppearanceTitle" xml:space="preserve"><value>Aparência</value></data>
+  <data name="AppearanceHint" xml:space="preserve"><value>Escolha um tema. Sistema segue a configuração de claro/escuro do Windows.</value></data>
+  <data name="LanguageSelectorTitle" xml:space="preserve"><value>Idioma da interface</value></data>
+  <data name="LanguageSelectorHint" xml:space="preserve"><value>Escolha o idioma usado em todo o aplicativo.</value></data>
+  <data name="ThemeDuplicateTitle" xml:space="preserve"><value>Arquivos duplicados</value></data>
+  <data name="ThemeDuplicateHint" xml:space="preserve"><value>Escolha como os arquivos serão comparados neste modo. A mesma opção também pode ser escolhida antes de iniciar uma busca.</value></data>
+  <data name="CompareBy" xml:space="preserve"><value>Comparar por</value></data>
+  <data name="SameContent" xml:space="preserve"><value>Mesmo conteúdo</value></data>
+  <data name="SameContentSettingsHint" xml:space="preserve"><value>Cópias exatas (SHA-256, byte a byte), independentemente dos nomes.</value></data>
+  <data name="SameFileName" xml:space="preserve"><value>Mesmo nome de arquivo</value></data>
+  <data name="SameFileNameSettingsHint" xml:space="preserve"><value>Mesmo nome e extensão, mesmo que o conteúdo seja diferente.</value></data>
+  <data name="SameNameAnyExtension" xml:space="preserve"><value>Mesmo nome, qualquer extensão</value></data>
+  <data name="SameNameAnyExtensionSettingsHint" xml:space="preserve"><value>Mesmo nome-base com extensões diferentes (relatorio.docx, relatorio.pdf...).</value></data>
+  <data name="ScanningTitle" xml:space="preserve"><value>Busca</value></data>
+  <data name="ScanningHint" xml:space="preserve"><value>Estas opções se aplicam a todas as buscas.</value></data>
+  <data name="MinimumFileSizeTitle" xml:space="preserve"><value>Tamanho mínimo dos arquivos duplicados</value></data>
+  <data name="MinimumFileSizeHint" xml:space="preserve"><value>Arquivos menores que este limite são ignorados na busca por duplicatas (em KB). Defina 0 para comparar também arquivos vazios. Fotos e Vídeos semelhantes sempre analisam todos os arquivos compatíveis.</value></data>
+  <data name="Kilobytes" xml:space="preserve"><value>KB</value></data>
+  <data name="IncludeHiddenTitle" xml:space="preserve"><value>Incluir arquivos ocultos e do sistema</value></data>
+  <data name="IncludeHiddenHint" xml:space="preserve"><value>Também busca arquivos e pastas marcados como ocultos e arquivos protegidos do sistema operacional. Deixe desativado, a menos que seja realmente necessário.</value></data>
+  <data name="SimilarPhotosTitle" xml:space="preserve"><value>Fotos semelhantes</value></data>
+  <data name="SimilarPhotosDescription" xml:space="preserve"><value>As fotos são comparadas por assinatura visual (hash perceptual) e cor média. Assim, cópias redimensionadas, salvas novamente, clareadas ou levemente cortadas são agrupadas.</value></data>
+  <data name="MatchLevel" xml:space="preserve"><value>Nível de semelhança</value></data>
+  <data name="PhotoMatchHint" xml:space="preserve"><value>Escolha o quanto duas fotos devem ser semelhantes. Idênticas compara o conteúdo completo do arquivo em vez da assinatura visual.</value></data>
+  <data name="SlightlySimilar" xml:space="preserve"><value>Levemente semelhantes</value></data>
+  <data name="PhotoSlightlyHint" xml:space="preserve"><value>~80% de semelhança visual. Encontra edições redimensionadas, salvas novamente ou clareadas.</value></data>
+  <data name="SomewhatSimilar" xml:space="preserve"><value>Moderadamente semelhantes</value></data>
+  <data name="PhotoSomewhatHint" xml:space="preserve"><value>~88% de semelhança visual. Ignora fotos pouco relacionadas.</value></data>
+  <data name="VerySimilar" xml:space="preserve"><value>Muito semelhantes</value></data>
+  <data name="PhotoVeryHint" xml:space="preserve"><value>~94% de semelhança visual. Apenas imagens quase idênticas.</value></data>
+  <data name="Identical" xml:space="preserve"><value>Idênticas</value></data>
+  <data name="PhotoIdenticalHint" xml:space="preserve"><value>Cópia idêntica, byte a byte. Sem comparação visual.</value></data>
+  <data name="FineTuningOptional" xml:space="preserve"><value>Ajustes finos (opcional)</value></data>
+  <data name="FineTuningHint" xml:space="preserve"><value>Mova um controle deslizante para mudar o nível para Personalizado. Os controles ficam desativados no nível Idênticas.</value></data>
+  <data name="SimilarityThreshold" xml:space="preserve"><value>Limite de semelhança</value></data>
+  <data name="PhotoThresholdHint" xml:space="preserve"><value>Quanto a composição de duas fotos pode diferir (0–20). Valores menores são mais rigorosos; maiores agrupam imagens menos relacionadas. Os predefinidos usam 12, 8 e 4.</value></data>
+  <data name="ColorTolerance" xml:space="preserve"><value>Tolerância de cor</value></data>
+  <data name="PhotoColorHint" xml:space="preserve"><value>Quanto as cores médias podem variar (brilho, saturação e filtros). 0 desativa a verificação de cor. Padrão: 24.</value></data>
+  <data name="SimilarVideosTitle" xml:space="preserve"><value>Vídeos semelhantes</value></data>
+  <data name="SimilarVideosDescription" xml:space="preserve"><value>Três quadros (20%, 50% e 80% do vídeo) são extraídos com o FFmpeg e comparados. Os vídeos no seu PC nunca são modificados.</value></data>
+  <data name="VideoMatchHint" xml:space="preserve"><value>Escolha o quanto dois vídeos devem ser semelhantes. Cada nível também define a diferença de duração permitida; Idênticas compara o conteúdo completo do arquivo.</value></data>
+  <data name="VideoSlightlyHint" xml:space="preserve"><value>±5 s de duração. Encontra recodificações, cortes e edições.</value></data>
+  <data name="VideoSomewhatHint" xml:space="preserve"><value>±2 s de duração. Equilibrado para cópias comuns.</value></data>
+  <data name="VideoVeryHint" xml:space="preserve"><value>±1 s de duração. Apenas vídeos quase idênticos.</value></data>
+  <data name="VideoIdenticalHint" xml:space="preserve"><value>Cópia idêntica, byte a byte. Sem comparação de quadros.</value></data>
+  <data name="VideoThresholdHint" xml:space="preserve"><value>Quanto os quadros amostrados podem diferir (0–20). Valores menores são mais rigorosos; maiores encontram mais recodificações e edições. Os predefinidos usam 12, 8 e 4.</value></data>
+  <data name="DurationTolerance" xml:space="preserve"><value>Tolerância de duração</value></data>
+  <data name="DurationToleranceHint" xml:space="preserve"><value>Quanto as durações de dois vídeos semelhantes podem diferir. Os predefinidos usam ±5 s, ±2 s e ±1 s; 0 exige a mesma duração.</value></data>
+  <data name="VideoColorHint" xml:space="preserve"><value>Diferença média de cor permitida entre quadros. 0 desativa a verificação de cor. Padrão: 24.</value></data>
+  <data name="FfmpegFolderTitle" xml:space="preserve"><value>Pasta do FFmpeg</value></data>
+  <data name="FfmpegFolderHint" xml:space="preserve"><value>Pasta que contém ffmpeg.exe e ffprobe.exe. Deixe vazia para usar a versão instalada no PATH (por exemplo, com "winget install Gyan.FFmpeg").</value></data>
+  <data name="Browse" xml:space="preserve"><value>Procurar...</value></data>
+  <data name="CleaningSafetyTitle" xml:space="preserve"><value>Limpeza e segurança</value></data>
+  <data name="CleaningSafetyHint" xml:space="preserve"><value>Como os arquivos selecionados são removidos.</value></data>
+  <data name="ConfirmationAlwaysRequired" xml:space="preserve"><value>A confirmação é sempre obrigatória</value></data>
+  <data name="ConfirmationAlwaysHint" xml:space="preserve"><value>Toda remoção individual ou em lote exige confirmação explícita antes do processamento. Ao cancelar, os arquivos, resultados e seleções permanecem inalterados.</value></data>
+  <data name="Required" xml:space="preserve"><value>Obrigatória</value></data>
+  <data name="OverwritePassesTitle" xml:space="preserve"><value>Passadas de sobrescrita para exclusão permanente</value></data>
+  <data name="OverwritePassesHint" xml:space="preserve"><value>Antes da exclusão permanente, o conteúdo do arquivo é sobrescrito com zeros. Passadas extras gravam dados aleatórios e demoram mais, mas não garantem a eliminação em todos os dispositivos ou sistemas de arquivos.</value></data>
+  <data name="SafetyNotice" xml:space="preserve"><value>A Lixeira é a opção segura padrão: os arquivos podem ser restaurados pelo Windows. A exclusão permanente é irreversível. Em SSDs e pastas sincronizadas na nuvem, a sobrescrita é uma tentativa, devido ao nivelamento de desgaste, instantâneos e histórico de versões.</value></data>
+  <data name="SettingsFile" xml:space="preserve"><value>Arquivo de configurações</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Abrir pasta</value></data>
+  <data name="ResetToDefaults" xml:space="preserve"><value>Restaurar padrões</value></data>
+  <data name="SelectFfmpegFolderTitle" xml:space="preserve"><value>Selecione a pasta que contém ffmpeg.exe e ffprobe.exe</value></data>
+  <data name="HelpTitle" xml:space="preserve"><value>Ajuda</value></data>
+  <data name="HelpSubtitle" xml:space="preserve"><value>Tudo o que você precisa saber para encontrar e limpar com segurança.</value></data>
+  <data name="HelpQuickStart" xml:space="preserve"><value>Início rápido</value></data>
+  <data name="HelpChooseMode" xml:space="preserve"><value>Escolha um tipo de busca</value></data>
+  <data name="HelpChooseModeDescription" xml:space="preserve"><value>Arquivos duplicados encontra cópias exatas. Fotos e Vídeos semelhantes encontram mídias parecidas.</value></data>
+  <data name="HelpAddFolders" xml:space="preserve"><value>Adicione pastas e inicie a busca</value></data>
+  <data name="HelpAddFoldersDescription" xml:space="preserve"><value>Use as pastas comuns, adicione uma pasta personalizada ou arraste pastas para a página. Cada pasta personalizada pode incluir ou ignorar subpastas.</value></data>
+  <data name="HelpReview" xml:space="preserve"><value>Revise, selecione e limpe</value></data>
+  <data name="HelpReviewDescription" xml:space="preserve"><value>O aplicativo nunca seleciona a cópia recomendada de um grupo. Marque os arquivos desnecessários e clique em Limpar ou Excluir permanentemente; depois, confirme a ação.</value></data>
+  <data name="HelpDuplicateDescription" xml:space="preserve"><value>Primeiro, os arquivos são agrupados por tamanho. Somente arquivos com o mesmo tamanho recebem hash (SHA-256), o que encontra cópias exatas rapidamente sem ler cada arquivo por completo. Os arquivos correspondentes aparecem em um grupo à esquerda, e as cópias do grupo selecionado ficam à direita.</value></data>
+  <data name="HelpDuplicateCompare" xml:space="preserve"><value>• Comparar por (seletor de pastas ou Configurações): Mesmo conteúdo agrupa cópias idênticas byte a byte (padrão); Mesmo nome de arquivo agrupa arquivos com o mesmo nome e extensão; Mesmo nome, qualquer extensão agrupa arquivos como relatorio.docx, relatorio.pdf e relatorio.png.</value></data>
+  <data name="HelpDuplicateKeep" xml:space="preserve"><value>• Os grupos indicam a cópia recomendada para manter (MANTER): o arquivo mais antigo e, em seguida, o de data de modificação mais antiga.</value></data>
+  <data name="HelpDuplicateSelect" xml:space="preserve"><value>• Cada grupo tem uma caixa de seleção. Clique para selecionar todas as cópias, exceto a recomendada; clique novamente para limpar o grupo.</value></data>
+  <data name="HelpDuplicateFilterSort" xml:space="preserve"><value>• Use Filtrar para mostrar apenas documentos, imagens, vídeos ou outros arquivos. Use Ordenar para organizar grupos por acesso, nome, tamanho, número de duplicatas, criação ou modificação.</value></data>
+  <data name="HelpDuplicateActions" xml:space="preserve"><value>• Clique com o botão direito em um arquivo (ou nos três pontos) para abri-lo, abrir sua localização no Explorer ou solicitar que seja movido para a Lixeira ou excluído permanentemente. A remoção exige confirmação.</value></data>
+  <data name="HelpDuplicateOpen" xml:space="preserve"><value>• Clique duas vezes em uma linha para abrir o arquivo no aplicativo padrão.</value></data>
+  <data name="HelpPhotoDescription" xml:space="preserve"><value>Cada imagem compatível recebe uma assinatura visual: um hash perceptual da aparência da foto e suas cores médias. Duas fotos são agrupadas quando ambas são suficientemente próximas, encontrando cópias redimensionadas, recomprimidas, clareadas ou levemente editadas — mesmo com nomes, formatos ou dimensões diferentes.</value></data>
+  <data name="HelpPhotoMatch" xml:space="preserve"><value>• Nível de semelhança (seletor de pastas ou Configurações): Levemente semelhantes (~80%, limite 12), Moderadamente semelhantes (~88%, limite 8), Muito semelhantes (~94%, limite 4) e Idênticas. Idênticas não usa a assinatura visual: agrupa somente fotos com conteúdo idêntico byte a byte (SHA-256), sem incluir cópias salvas novamente ou redimensionadas.</value></data>
+  <data name="HelpPhotoFineTuning" xml:space="preserve"><value>• Ajustes finos em Configurações: mova os controles de limite de semelhança (0–20, menor é mais rigoroso) ou tolerância de cor (0–96; 0 desativa a verificação) para mudar o nível para Personalizado.</value></data>
+  <data name="HelpPhotoDetails" xml:space="preserve"><value>• Clique em uma miniatura para ver uma prévia maior e detalhes: tipo, tamanho, datas de criação e modificação, dimensões e profundidade de cor.</value></data>
+  <data name="HelpPhotoAutoSelect" xml:space="preserve"><value>• Seleção automática mantém a foto de melhor qualidade de cada grupo (primeiro resolução, depois profundidade de cor e tamanho) e seleciona as demais. Desmarcar tudo limpa a seleção.</value></data>
+  <data name="HelpGroupExpandSort" xml:space="preserve"><value>• Use a seta de um grupo para recolhê-lo ou expandi-lo e a lista de ordenação para organizar grupos por nome, tamanho, quantidade, datas, largura ou altura.</value></data>
+  <data name="HelpPhotoPrecision" xml:space="preserve"><value>• Se fotos sem relação forem agrupadas, escolha um nível mais rigoroso (ou reduza o limite ou a tolerância de cor). Se cópias reais não forem encontradas, escolha um nível mais flexível (ou aumente esses valores).</value></data>
+  <data name="HelpVideoDescription" xml:space="preserve"><value>Vídeos semelhantes precisa do FFmpeg. Três quadros são extraídos de cada vídeo (a 20%, 50% e 80% da duração) e comparados com a mesma assinatura visual usada nas fotos. Isso encontra cópias recodificadas, reduzidas ou cortadas do mesmo vídeo.</value></data>
+  <data name="HelpVideoMatch" xml:space="preserve"><value>• Nível de semelhança (seletor de pastas ou Configurações): Levemente semelhantes (limite 12, duração até ±5 s), Moderadamente semelhantes (limite 8, ±2 s), Muito semelhantes (limite 4, ±1 s) e Idênticas. A tolerância de duração define quanto dois vídeos semelhantes podem diferir. Idênticas agrupa apenas vídeos com conteúdo idêntico byte a byte (SHA-256).</value></data>
+  <data name="HelpVideoFineTuning" xml:space="preserve"><value>• Ajustes finos em Configurações: mova os controles de limite de semelhança (0–20), tolerância de duração (0–15 s; 0 exige a mesma duração) ou tolerância de cor (0–96) para mudar o nível para Personalizado.</value></data>
+  <data name="HelpVideoDetails" xml:space="preserve"><value>• O painel de detalhes mostra o quadro de prévia, resolução, taxa de quadros, duração, tamanho e datas do vídeo selecionado.</value></data>
+  <data name="HelpVideoAutoSelect" xml:space="preserve"><value>• Seleção automática mantém o vídeo de melhor qualidade de cada grupo (resolução, taxa de quadros e tamanho ou duração) e seleciona os demais.</value></data>
+  <data name="HelpFfmpegPath" xml:space="preserve"><value>• O FFmpeg é procurado no PATH. Se estiver instalado em outro local, defina a pasta do FFmpeg nas Configurações. Instale com: winget install Gyan.FFmpeg.</value></data>
+  <data name="HelpCleanDeleteTitle" xml:space="preserve"><value>Limpar ou excluir permanentemente</value></data>
+  <data name="CleanRecycleBin" xml:space="preserve"><value>Limpar (Lixeira)</value></data>
+  <data name="HelpCleanDescription" xml:space="preserve"><value>Move os arquivos selecionados para a Lixeira do Windows. Se algo for removido por engano, abra a Lixeira e restaure-o. Recomendado para uso diário.</value></data>
+  <data name="DeletePermanently" xml:space="preserve"><value>Excluir permanentemente</value></data>
+  <data name="HelpDeleteDescription" xml:space="preserve"><value>Sobrescreve o conteúdo do arquivo com zeros (e passadas aleatórias opcionais) antes de excluí-lo. Isso não pode ser desfeito. A sobrescrita não garante a remoção de todas as cópias em SSDs, pastas sincronizadas na nuvem, sistemas com versões ou journaling e compartilhamentos de rede.</value></data>
+  <data name="HelpRemovalMethod" xml:space="preserve"><value>• O seletor segmentado acima do botão de ação escolhe o método para o modo atual; a mesma preferência é usada como padrão sempre que o aplicativo inicia.</value></data>
+  <data name="HelpConfirmRemoval" xml:space="preserve"><value>• Toda remoção individual ou em lote pede confirmação antes. Ao cancelar, os arquivos, resultados e seleções permanecem inalterados.</value></data>
+  <data name="HelpRemovalFailures" xml:space="preserve"><value>• Arquivos que não podem ser removidos (abertos em outro programa, somente leitura ou compartilhamentos de rede sem Lixeira) são informados em um resumo e permanecem na lista.</value></data>
+  <data name="HelpGroupsAfterRemoval" xml:space="preserve"><value>• Grupos com menos de dois arquivos restantes desaparecem automaticamente. Grupos com cópias mantêm a mesma lógica de seleção.</value></data>
+  <data name="HelpTroubleshootingTitle" xml:space="preserve"><value>Dicas e solução de problemas</value></data>
+  <data name="HelpTipNoResults" xml:space="preserve"><value>• Nada foi encontrado? Adicione mais pastas ou escolha um nível de semelhança/comparação mais flexível (e ajuste os limites e o tamanho mínimo nas Configurações).</value></data>
+  <data name="HelpTipProgress" xml:space="preserve"><value>• Pastas muito grandes demoram mais. O progresso mostra a etapa e o arquivo atual; você pode cancelar a qualquer momento sem alterar nada.</value></data>
+  <data name="HelpTipSupportedFiles" xml:space="preserve"><value>• Arquivos duplicados ignora arquivos vazios e menores que o tamanho mínimo. Fotos semelhantes aceita imagens JPEG, PNG, BMP, GIF, TIFF e WebP que o Windows consiga decodificar.</value></data>
+  <data name="HelpTipFfmpeg" xml:space="preserve"><value>• Vídeos semelhantes precisa de ffmpeg.exe e ffprobe.exe. Depois de instalar ou mover o FFmpeg, reinicie o aplicativo ou atualize a pasta do FFmpeg nas Configurações.</value></data>
+  <data name="HelpTipSettings" xml:space="preserve"><value>• As configurações ficam em %LocalAppData%\DuplicateFileFinder\settings.json. O aplicativo funciona totalmente offline e nunca envia nomes ou conteúdos de arquivos.</value></data>
+  <data name="HelpAboutTitle" xml:space="preserve"><value>Sobre o Duplicate File Finder</value></data>
+  <data name="HelpAboutDescription" xml:space="preserve"><value> — um aplicativo de desktop local para encontrar arquivos duplicados, fotos semelhantes e vídeos parecidos.</value></data>
+  <data name="ViewOnGitHub" xml:space="preserve"><value>Ver no GitHub</value></data>
+  <data name="BackPreviousResults" xml:space="preserve"><value>Voltar aos resultados anteriores</value></data>
+  <data name="ComparisonOptions" xml:space="preserve"><value>Opções de comparação</value></data>
+  <data name="FolderPickerDuplicateHint" xml:space="preserve"><value>Escolha como os arquivos serão comparados antes de iniciar a busca. A mesma opção está disponível nas Configurações.</value></data>
+  <data name="FolderPickerSameContentHint" xml:space="preserve"><value>Cópias exatas (SHA-256)</value></data>
+  <data name="FolderPickerSameNameHint" xml:space="preserve"><value>Mesmo nome e extensão</value></data>
+  <data name="FolderPickerSameBaseNameHint" xml:space="preserve"><value>ex.: relatorio.docx e relatorio.pdf</value></data>
+  <data name="FolderPickerPhotoHint" xml:space="preserve"><value>Escolha o quanto duas fotos devem ser semelhantes. Se necessário, ajuste os limites numéricos nas Configurações.</value></data>
+  <data name="Photo80Hint" xml:space="preserve"><value>~80% de semelhança visual</value></data>
+  <data name="Photo88Hint" xml:space="preserve"><value>~88% de semelhança visual</value></data>
+  <data name="Photo94Hint" xml:space="preserve"><value>~94% de semelhança visual</value></data>
+  <data name="ByteForByteCopy" xml:space="preserve"><value>Cópia idêntica, byte a byte</value></data>
+  <data name="FolderPickerVideoHint" xml:space="preserve"><value>Escolha o quanto dois vídeos devem ser semelhantes, incluindo a diferença de duração permitida. Se necessário, ajuste nas Configurações.</value></data>
+  <data name="Video5SecondsHint" xml:space="preserve"><value>±5 s de duração · encontra edições</value></data>
+  <data name="Video2SecondsHint" xml:space="preserve"><value>±2 s de duração · equilibrado</value></data>
+  <data name="Video1SecondHint" xml:space="preserve"><value>±1 s de duração · cópias próximas</value></data>
+  <data name="CommonFolders" xml:space="preserve"><value>Pastas comuns</value></data>
+  <data name="CommonFoldersHint" xml:space="preserve"><value>Adicione as pastas que deseja buscar. Elas são incluídas por inteiro, junto com as subpastas.</value></data>
+  <data name="CustomFolders" xml:space="preserve"><value>Pastas personalizadas</value></data>
+  <data name="CustomFoldersHint" xml:space="preserve"><value>Qualquer pasta do PC ou de uma unidade. Cada pasta mantém sua própria configuração de subpastas.</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Adicionar pasta...</value></data>
+  <data name="NoFoldersYet" xml:space="preserve"><value>Nenhuma pasta adicionada</value></data>
+  <data name="NoFoldersHint" xml:space="preserve"><value>Escolha uma pasta comum acima, clique em "Adicionar pasta..." ou arraste pastas para cá.</value></data>
+  <data name="Subfolders" xml:space="preserve"><value>Subpastas</value></data>
+  <data name="RemoveFolder" xml:space="preserve"><value>Remover esta pasta</value></data>
+  <data name="FoldersReadOnly" xml:space="preserve"><value>As pastas são somente leitura — nada é alterado até você limpar ou excluir arquivos.</value></data>
+  <data name="StartScan" xml:space="preserve"><value>Iniciar busca</value></data>
+  <data name="CancelScan" xml:space="preserve"><value>Cancelar busca</value></data>
+  <data name="TotalFileSize" xml:space="preserve"><value>TAMANHO TOTAL DOS ARQUIVOS</value></data>
+  <data name="FilterLabel" xml:space="preserve"><value>Filtrar:</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Ordenar:</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Selecionar tudo</value></data>
+  <data name="Folders" xml:space="preserve"><value>Pastas</value></data>
+  <data name="FoldersTooltip" xml:space="preserve"><value>Voltar à lista de pastas para adicionar ou remover pastas</value></data>
+  <data name="KeepRecommendedTooltip" xml:space="preserve"><value>Manter a cópia recomendada e selecionar todas as outras</value></data>
+  <data name="NoGroups" xml:space="preserve"><value>Nenhum grupo para exibir</value></data>
+  <data name="AdjustFilter" xml:space="preserve"><value>Ajuste o filtro ou adicione mais pastas.</value></data>
+  <data name="SelectGroup" xml:space="preserve"><value>Selecione um grupo à esquerda</value></data>
+  <data name="GroupFilesDescription" xml:space="preserve"><value>Os arquivos serão listados aqui para você escolher quais cópias limpar.</value></data>
+  <data name="SelectCopies" xml:space="preserve"><value>Selecionar cópias</value></data>
+  <data name="SelectCopiesTooltip" xml:space="preserve"><value>Selecionar, em todos os grupos, cada cópia exceto a recomendada para manter</value></data>
+  <data name="OpenFile" xml:space="preserve"><value>Abrir arquivo</value></data>
+  <data name="OpenFileLocation" xml:space="preserve"><value>Abrir local do arquivo</value></data>
+  <data name="MoveToRecycleBin" xml:space="preserve"><value>Mover para a Lixeira</value></data>
+  <data name="SelectFileForCleaning" xml:space="preserve"><value>Selecionar este arquivo para limpeza</value></data>
+  <data name="RecommendedCopy" xml:space="preserve"><value>Cópia recomendada para manter</value></data>
+  <data name="KeepLabel" xml:space="preserve"><value>MANTER</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>Mais ações</value></data>
+  <data name="RecycleBin" xml:space="preserve"><value>Lixeira</value></data>
+  <data name="RecycleBinTooltip" xml:space="preserve"><value>Mover os arquivos selecionados para a Lixeira (recuperáveis)</value></data>
+  <data name="DeletePermanentlyTooltip" xml:space="preserve"><value>Sobrescrever os arquivos selecionados e excluí-los permanentemente</value></data>
+  <data name="PleaseWaitLargeFiles" xml:space="preserve"><value>Aguarde; isso pode levar alguns instantes para arquivos grandes.</value></data>
+  <data name="SortGroupHint" xml:space="preserve"><value>Os grupos são expandidos por padrão. Use a seta para recolher um grupo.</value></data>
+  <data name="AutoSelect" xml:space="preserve"><value>Seleção automática</value></data>
+  <data name="AutoSelectTooltip" xml:space="preserve"><value>Manter o arquivo de melhor qualidade em cada grupo e selecionar todos os outros</value></data>
+  <data name="UnselectAll" xml:space="preserve"><value>Desmarcar tudo</value></data>
+  <data name="UnselectAllTooltip" xml:space="preserve"><value>Limpar a seleção de todos os arquivos</value></data>
+  <data name="KeepBestTooltip" xml:space="preserve"><value>Manter o melhor arquivo e selecionar as demais cópias</value></data>
+  <data name="ExpandCollapseTooltip" xml:space="preserve"><value>Expandir ou recolher este grupo</value></data>
+  <data name="BestKeptAutomatically" xml:space="preserve"><value>Melhor cópia mantida automaticamente</value></data>
+  <data name="BestLabel" xml:space="preserve"><value>MELHOR</value></data>
+  <data name="SelectThisFile" xml:space="preserve"><value>Selecionar este arquivo</value></data>
+  <data name="NoFileSelected" xml:space="preserve"><value>Nenhum arquivo selecionado</value></data>
+  <data name="ClickThumbnailDetails" xml:space="preserve"><value>Clique em uma miniatura para ver a prévia e os detalhes.</value></data>
+  <data name="Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Size" xml:space="preserve"><value>Tamanho</value></data>
+  <data name="Created" xml:space="preserve"><value>Criado</value></data>
+  <data name="Modified" xml:space="preserve"><value>Modificado</value></data>
+  <data name="Dimension" xml:space="preserve"><value>Dimensões</value></data>
+  <data name="BitDepth" xml:space="preserve"><value>Profundidade de cor</value></data>
+  <data name="Resolution" xml:space="preserve"><value>Resolução</value></data>
+  <data name="FrameRate" xml:space="preserve"><value>Taxa de quadros</value></data>
+  <data name="Length" xml:space="preserve"><value>Duração</value></data>
+  <data name="OpenLocation" xml:space="preserve"><value>Abrir local</value></data>
+  <data name="ProgressStageLookingForFiles" xml:space="preserve"><value>Procurando arquivos</value></data>
+  <data name="ProgressStageLookingForPhotos" xml:space="preserve"><value>Procurando fotos</value></data>
+  <data name="ProgressStageLookingForVideos" xml:space="preserve"><value>Procurando vídeos</value></data>
+  <data name="ProgressStageCheckingVideoTools" xml:space="preserve"><value>Verificando ferramentas de vídeo</value></data>
+  <data name="ProgressStageAnalyzingPhotos" xml:space="preserve"><value>Analisando fotos</value></data>
+  <data name="ProgressStageAnalyzingVideos" xml:space="preserve"><value>Analisando vídeos</value></data>
+  <data name="ProgressStageComparingFileSizes" xml:space="preserve"><value>Comparando tamanhos de arquivos</value></data>
+  <data name="ProgressStageComparingFileContents" xml:space="preserve"><value>Comparando conteúdo dos arquivos</value></data>
+  <data name="ProgressStageComparingBaseNames" xml:space="preserve"><value>Comparando nomes-base</value></data>
+  <data name="ProgressStageComparingFileNames" xml:space="preserve"><value>Comparando nomes de arquivos</value></data>
+  <data name="ProgressStageComparingPhotos" xml:space="preserve"><value>Comparando fotos</value></data>
+  <data name="ProgressStageComparingVideos" xml:space="preserve"><value>Comparando vídeos</value></data>
+  <data name="ProgressStageBuildingResults" xml:space="preserve"><value>Preparando resultados</value></data>
+  <data name="ProgressStageFinishingUp" xml:space="preserve"><value>Finalizando</value></data>
+  <data name="ProgressScanningSelectedFolders" xml:space="preserve"><value>Buscando nas pastas selecionadas...</value></data>
+  <data name="ProgressFilesFound" xml:space="preserve"><value>{0:N0} arquivos encontrados...</value></data>
+  <data name="ProgressMeasuringFiles" xml:space="preserve"><value>Medindo {0:N0} de {1:N0} arquivos...</value></data>
+  <data name="ProgressNoFilesWithMatchingSizes" xml:space="preserve"><value>Nenhum arquivo com tamanho correspondente foi encontrado</value></data>
+  <data name="ProgressFilesWithMatchingSize" xml:space="preserve"><value>{0:N0} arquivos têm o mesmo tamanho</value></data>
+  <data name="ProgressCheckingCandidateFiles" xml:space="preserve"><value>Verificando {0:N0} de {1:N0} arquivos candidatos...</value></data>
+  <data name="ProgressVerifyingFullContent" xml:space="preserve"><value>Verificando o conteúdo completo: {0:N0} de {1:N0} arquivos...</value></data>
+  <data name="ProgressPrefixComparisonFinished" xml:space="preserve"><value>Comparação de prefixo concluída</value></data>
+  <data name="ProgressPreparingDuplicateGroups" xml:space="preserve"><value>Preparando grupos de duplicatas...</value></data>
+  <data name="ProgressDuplicateGroupsFound" xml:space="preserve"><value>{0:N0} grupos de duplicatas encontrados</value></data>
+  <data name="ProgressGroupingByBaseName" xml:space="preserve"><value>Agrupando {0:N0} arquivos pelo nome sem extensão...</value></data>
+  <data name="ProgressGroupingByFileName" xml:space="preserve"><value>Agrupando {0:N0} arquivos pelo nome do arquivo...</value></data>
+  <data name="ProgressPreparingSimilarFileGroups" xml:space="preserve"><value>Preparando grupos de arquivos semelhantes...</value></data>
+  <data name="ProgressSimilarFileGroupsFound" xml:space="preserve"><value>{0:N0} grupos de arquivos semelhantes encontrados</value></data>
+  <data name="ProgressNoPhotosFound" xml:space="preserve"><value>Nenhuma foto foi encontrada nas pastas selecionadas</value></data>
+  <data name="ProgressCreatingPhotoSignatures" xml:space="preserve"><value>Criando assinaturas visuais para {0:N0} fotos...</value></data>
+  <data name="ProgressPhotosAnalyzed" xml:space="preserve"><value>{0:N0} de {1:N0} fotos analisadas...</value></data>
+  <data name="ProgressPhotosAnalyzedWithErrors" xml:space="preserve"><value>{0:N0} de {1:N0} fotos analisadas ({2:N0} não puderam ser lidas)</value></data>
+  <data name="ProgressLookingForIdenticalPhotoFiles" xml:space="preserve"><value>Procurando arquivos de foto idênticos...</value></data>
+  <data name="ProgressCheckingPhotoContent" xml:space="preserve"><value>Verificando conteúdo: {0:N0} de {1:N0} fotos...</value></data>
+  <data name="ProgressLookingForSimilarPhotos" xml:space="preserve"><value>Procurando fotos visualmente semelhantes...</value></data>
+  <data name="ProgressIdenticalPhotoGroupsFound" xml:space="preserve"><value>{0:N0} grupos de fotos idênticas encontrados</value></data>
+  <data name="ProgressPhotoGroupsFound" xml:space="preserve"><value>{0:N0} grupos de fotos semelhantes encontrados</value></data>
+  <data name="ProgressLookingForFfmpeg" xml:space="preserve"><value>Procurando o FFmpeg...</value></data>
+  <data name="ProgressNoVideosFound" xml:space="preserve"><value>Nenhum vídeo foi encontrado nas pastas selecionadas</value></data>
+  <data name="ProgressExtractingVideoFrames" xml:space="preserve"><value>Extraindo quadros-chave de {0:N0} vídeos...</value></data>
+  <data name="ProgressVideosAnalyzed" xml:space="preserve"><value>{0:N0} de {1:N0} vídeos analisados...</value></data>
+  <data name="ProgressVideosAnalyzedWithErrors" xml:space="preserve"><value>{0:N0} de {1:N0} vídeos analisados ({2:N0} não puderam ser lidos)</value></data>
+  <data name="ProgressLookingForIdenticalVideoFiles" xml:space="preserve"><value>Procurando arquivos de vídeo idênticos...</value></data>
+  <data name="ProgressLookingForSimilarVideos" xml:space="preserve"><value>Procurando vídeos visualmente semelhantes...</value></data>
+  <data name="ProgressIdenticalVideoGroupsFound" xml:space="preserve"><value>{0:N0} grupos de vídeos idênticos encontrados</value></data>
+  <data name="ProgressSimilarVideoGroupsFound" xml:space="preserve"><value>{0:N0} grupos de vídeos semelhantes encontrados</value></data>
+  <data name="FfmpegNotFoundStatus" xml:space="preserve"><value>O FFmpeg não foi encontrado. Vídeos semelhantes precisa de ffmpeg.exe. Instale com "winget install Gyan.FFmpeg" ou indique a pasta abaixo.</value></data>
+  <data name="FfmpegReadyStatus" xml:space="preserve"><value>FFmpeg pronto: {0}</value></data>
+  <data name="ThemeLightDescription" xml:space="preserve"><value>Aparência clara</value></data>
+  <data name="ThemeDarkDescription" xml:space="preserve"><value>Aparência escura</value></data>
+  <data name="ThemeFollowingWindowsDark" xml:space="preserve"><value>Seguindo o Windows (atualmente escuro)</value></data>
+  <data name="ThemeFollowingWindowsLight" xml:space="preserve"><value>Seguindo o Windows (atualmente claro)</value></data>
+  <data name="ThemeDescriptionCustom" xml:space="preserve"><value>Personalizado</value></data>
+  <data name="ModeDuplicateTitle" xml:space="preserve"><value>Arquivos duplicados</value></data>
+  <data name="ModePhotoTitle" xml:space="preserve"><value>Fotos semelhantes</value></data>
+  <data name="ModeVideoTitle" xml:space="preserve"><value>Vídeos semelhantes</value></data>
+  <data name="ModeDuplicateFolderSubtitle" xml:space="preserve"><value>Adicione pastas para encontrar arquivos duplicados ou com nomes semelhantes. Clique em "Iniciar busca" quando estiver pronto.</value></data>
+  <data name="ModePhotoFolderSubtitle" xml:space="preserve"><value>Adicione pastas para encontrar fotos visualmente semelhantes. Clique em "Iniciar busca" quando estiver pronto.</value></data>
+  <data name="ModeVideoFolderSubtitle" xml:space="preserve"><value>Adicione pastas para encontrar vídeos visualmente semelhantes. Clique em "Iniciar busca" quando estiver pronto.</value></data>
+  <data name="ModeDuplicateResultsSubtitle" xml:space="preserve"><value>Selecione arquivos duplicados para limpar</value></data>
+  <data name="ModePhotoResultsSubtitle" xml:space="preserve"><value>Selecione fotos semelhantes para excluir</value></data>
+  <data name="ModeVideoResultsSubtitle" xml:space="preserve"><value>Selecione vídeos semelhantes para excluir</value></data>
+  <data name="ModeScanningDuplicates" xml:space="preserve"><value>Buscando arquivos duplicados...</value></data>
+  <data name="ModeScanningPhotos" xml:space="preserve"><value>Buscando fotos semelhantes...</value></data>
+  <data name="ModeScanningVideos" xml:space="preserve"><value>Buscando vídeos semelhantes...</value></data>
+  <data name="ModeDuplicatesFoundLabel" xml:space="preserve"><value>DUPLICATAS ENCONTRADAS</value></data>
+  <data name="ModeFilesFoundLabel" xml:space="preserve"><value>ARQUIVOS ENCONTRADOS</value></data>
+  <data name="ModeDuplicateByFileNameHint" xml:space="preserve"><value>Os arquivos são agrupados pelo nome do arquivo (incluindo a extensão), independentemente do conteúdo.</value></data>
+  <data name="ModeDuplicateByBaseNameHint" xml:space="preserve"><value>Os arquivos são agrupados pelo nome sem a extensão, independentemente da extensão ou do conteúdo.</value></data>
+  <data name="ModeDuplicateByContentHint" xml:space="preserve"><value>Os arquivos são comparados por tamanho e hash do conteúdo para encontrar cópias exatas.</value></data>
+  <data name="ModePhotoExactHint" xml:space="preserve"><value>Esta busca agrupa somente fotos com conteúdo idêntico byte a byte.</value></data>
+  <data name="ModePhotoVisualHint" xml:space="preserve"><value>Cada foto recebe uma assinatura visual que é comparada com as demais.</value></data>
+  <data name="ModeVideoExactHint" xml:space="preserve"><value>Esta busca agrupa somente vídeos com conteúdo idêntico byte a byte.</value></data>
+  <data name="ModeVideoVisualHint" xml:space="preserve"><value>Quadros-chave são extraídos com o FFmpeg e comparados com os demais vídeos.</value></data>
+  <data name="SortAccessedTime" xml:space="preserve"><value>Data de acesso</value></data>
+  <data name="SortFileName" xml:space="preserve"><value>Nome do arquivo</value></data>
+  <data name="SortFileSize" xml:space="preserve"><value>Tamanho do arquivo</value></data>
+  <data name="SortNumberOfDuplicates" xml:space="preserve"><value>Número de duplicatas</value></data>
+  <data name="SortCreatedTime" xml:space="preserve"><value>Data de criação</value></data>
+  <data name="SortModifiedTime" xml:space="preserve"><value>Data de modificação</value></data>
+  <data name="SortWidth" xml:space="preserve"><value>Largura</value></data>
+  <data name="SortHeight" xml:space="preserve"><value>Altura</value></data>
+  <data name="FilterAllFiles" xml:space="preserve"><value>Todos os arquivos</value></data>
+  <data name="FilterDocuments" xml:space="preserve"><value>Documentos</value></data>
+  <data name="FilterImages" xml:space="preserve"><value>Imagens</value></data>
+  <data name="FilterVideos" xml:space="preserve"><value>Vídeos</value></data>
+  <data name="FilterOthers" xml:space="preserve"><value>Outros</value></data>
+  <data name="SelectedCountLabel" xml:space="preserve"><value>{0:N0} selecionados</value></data>
+  <data name="NoFilesSelected" xml:space="preserve"><value>Nenhum arquivo selecionado</value></data>
+  <data name="SelectedFilesSummary" xml:space="preserve"><value>{0:N0} arquivos selecionados  •  {1}</value></data>
+  <data name="SortDescendingTooltip" xml:space="preserve"><value>Ordenação decrescente. Clique para ordenar em ordem crescente.</value></data>
+  <data name="SortAscendingTooltip" xml:space="preserve"><value>Ordenação crescente. Clique para ordenar em ordem decrescente.</value></data>
+  <data name="EmptyDuplicateFileNameTitle" xml:space="preserve"><value>Nenhum arquivo com nome correspondente foi encontrado</value></data>
+  <data name="EmptyDuplicateFileNameMessage" xml:space="preserve"><value>Nenhum par de arquivos tem o mesmo nome nas pastas selecionadas. Adicione mais pastas ou mude para "Mesmo nome, qualquer extensão" ou "Mesmo conteúdo".</value></data>
+  <data name="EmptyDuplicateBaseNameTitle" xml:space="preserve"><value>Nenhum arquivo com nome-base correspondente foi encontrado</value></data>
+  <data name="EmptyDuplicateBaseNameMessage" xml:space="preserve"><value>Nenhum par de arquivos tem o mesmo nome (ignorando a extensão) nas pastas selecionadas. Adicione mais pastas ou mude a opção de comparação.</value></data>
+  <data name="EmptyDuplicateContentTitle" xml:space="preserve"><value>Nenhum arquivo duplicado encontrado</value></data>
+  <data name="EmptyDuplicateContentMessage" xml:space="preserve"><value>Todos os arquivos nas pastas selecionadas são únicos. Adicione mais pastas, reduza o tamanho mínimo nas Configurações ou mude a opção de comparação.</value></data>
+  <data name="EmptyIdenticalPhotosTitle" xml:space="preserve"><value>Nenhuma foto idêntica encontrada</value></data>
+  <data name="EmptyIdenticalPhotosMessage" xml:space="preserve"><value>Nenhum par de fotos tem conteúdo idêntico byte a byte. Experimente outro nível de semelhança (leve, moderado ou alto) ou adicione mais pastas.</value></data>
+  <data name="EmptySimilarPhotosTitle" xml:space="preserve"><value>Nenhuma foto semelhante encontrada</value></data>
+  <data name="EmptySimilarPhotosMessage" xml:space="preserve"><value>Adicione mais pastas ou escolha um nível de semelhança mais flexível (leve ou moderado).</value></data>
+  <data name="EmptyIdenticalVideosTitle" xml:space="preserve"><value>Nenhum vídeo idêntico encontrado</value></data>
+  <data name="EmptyIdenticalVideosMessage" xml:space="preserve"><value>Nenhum par de vídeos tem conteúdo idêntico byte a byte. Experimente outro nível de semelhança (leve, moderado ou alto) ou adicione mais pastas.</value></data>
+  <data name="EmptySimilarVideosTitle" xml:space="preserve"><value>Nenhum vídeo semelhante encontrado</value></data>
+  <data name="EmptySimilarVideosMessage" xml:space="preserve"><value>Adicione mais pastas ou escolha um nível de semelhança mais flexível (leve ou moderado).</value></data>
+  <data name="EmptyFilteredDuplicatesTitle" xml:space="preserve"><value>Nenhuma duplicata corresponde a este filtro</value></data>
+  <data name="EmptyFilteredDuplicatesMessage" xml:space="preserve"><value>Escolha outro tipo de arquivo no filtro ou selecione "Todos os arquivos" para ver todos os grupos.</value></data>
+  <data name="PrimaryActionClean" xml:space="preserve"><value>Limpar</value></data>
+  <data name="PrimaryActionDeletePermanently" xml:space="preserve"><value>Excluir permanentemente</value></data>
+  <data name="PermanentActionTooltip" xml:space="preserve"><value>Excluir permanentemente os arquivos selecionados (sobrescritos no disco; não pode ser desfeito)</value></data>
+  <data name="RecycleActionTooltip" xml:space="preserve"><value>Mover os arquivos selecionados para a Lixeira</value></data>
+  <data name="PermanentRemovalHint" xml:space="preserve"><value>A exclusão permanente sobrescreve os arquivos no disco e não pode ser desfeita.</value></data>
+  <data name="RecycleRemovalHint" xml:space="preserve"><value>Os arquivos limpos vão para a Lixeira e podem ser restaurados, se necessário.</value></data>
+  <data name="BusyConfirmingRemoval" xml:space="preserve"><value>Confirmando remoção...</value></data>
+  <data name="BusyDeletingSelectedFiles" xml:space="preserve"><value>Excluindo arquivos selecionados...</value></data>
+  <data name="BusyMovingFilesToRecycleBin" xml:space="preserve"><value>Movendo arquivos selecionados para a Lixeira...</value></data>
+  <data name="BusyDeletingFileProgress" xml:space="preserve"><value>Excluindo arquivo {0:N0} de {1:N0}...</value></data>
+  <data name="BusyMovingFileProgress" xml:space="preserve"><value>Movendo arquivo {0:N0} de {1:N0} para a Lixeira...</value></data>
+  <data name="DialogNoFoldersTitle" xml:space="preserve"><value>Nenhuma pasta para buscar</value></data>
+  <data name="DialogNoFoldersMessage" xml:space="preserve"><value>As pastas da lista não existem mais. Adicione uma pasta e tente novamente.</value></data>
+  <data name="DialogFfmpegRequiredTitle" xml:space="preserve"><value>FFmpeg é necessário para Vídeos semelhantes</value></data>
+  <data name="DialogFfmpegRequiredMessage" xml:space="preserve"><value>Depois de instalar o FFmpeg, reinicie o aplicativo ou informe a pasta do FFmpeg nas Configurações.</value></data>
+  <data name="DialogScanFailedTitle" xml:space="preserve"><value>Não foi possível concluir a busca de {0}</value></data>
+  <data name="DialogUnexpectedScanError" xml:space="preserve"><value>Ocorreu um erro inesperado durante a busca.</value></data>
+  <data name="DialogDeleteSelectedTitle" xml:space="preserve"><value>Excluir permanentemente os arquivos selecionados?</value></data>
+  <data name="DialogDeleteSelectedMessage" xml:space="preserve"><value>Os arquivos selecionados serão sobrescritos no disco e depois excluídos. Isso não pode ser desfeito.</value></data>
+  <data name="DialogCleanSelectedTitle" xml:space="preserve"><value>Limpar os arquivos selecionados?</value></data>
+  <data name="DialogCleanSelectedMessage" xml:space="preserve"><value>Os arquivos selecionados serão movidos para a Lixeira. Você poderá restaurá-los se mudar de ideia.</value></data>
+  <data name="DialogFilesCount" xml:space="preserve"><value>Arquivos: {0:N0}</value></data>
+  <data name="DialogSpaceToBeFreed" xml:space="preserve"><value>Espaço a liberar: {0}</value></data>
+  <data name="DialogSpaceToBeReclaimed" xml:space="preserve"><value>Espaço a recuperar: {0}</value></data>
+  <data name="DialogDeleteSelectedButton" xml:space="preserve"><value>Excluir permanentemente</value></data>
+  <data name="DialogCancelButton" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="DialogCleanButton" xml:space="preserve"><value>Limpar</value></data>
+  <data name="DialogMoveFileTitle" xml:space="preserve"><value>Mover este arquivo para a Lixeira?</value></data>
+  <data name="DialogMoveFileMessage" xml:space="preserve"><value>"{0}" será movido para a Lixeira. Você poderá restaurá-lo se mudar de ideia.</value></data>
+  <data name="DialogSize" xml:space="preserve"><value>Tamanho: {0}</value></data>
+  <data name="DialogDeleteFileTitle" xml:space="preserve"><value>Excluir este arquivo permanentemente?</value></data>
+  <data name="DialogDeleteFileMessage" xml:space="preserve"><value>"{0}" será sobrescrito no disco e depois excluído. Isso não pode ser desfeito.</value></data>
+  <data name="ToastRemovedFiles" xml:space="preserve"><value>{0}: {1:N0} arquivos ({2})</value></data>
+  <data name="ToastDeleteAction" xml:space="preserve"><value>Excluídos</value></data>
+  <data name="ToastRecycleAction" xml:space="preserve"><value>Movidos para a Lixeira</value></data>
+  <data name="ToastMoveFile" xml:space="preserve"><value>"{0}" foi movido para a Lixeira ({1})</value></data>
+  <data name="DialogSomeFilesFailedTitle" xml:space="preserve"><value>Não foi possível remover alguns arquivos</value></data>
+  <data name="DialogFilesFailedTitle" xml:space="preserve"><value>Não foi possível remover os arquivos</value></data>
+  <data name="DialogFilesFailedMessage" xml:space="preserve"><value>Não foi possível remover {0:N0} arquivos.</value></data>
+  <data name="DialogMoveFailedTitle" xml:space="preserve"><value>Não foi possível mover o arquivo</value></data>
+  <data name="DialogMoveFailedMessage" xml:space="preserve"><value>Não foi possível mover "{0}" para a Lixeira.</value></data>
+  <data name="RemovalRecycleBinUnavailable" xml:space="preserve"><value>A Lixeira não está disponível (erro 0x{0}).</value></data>
+  <data name="RemovalWindowsDeniedSource" xml:space="preserve"><value>O Windows negou acesso ao arquivo de origem (erro 0x{0}).</value></data>
+  <data name="RemovalWindowsDeniedDestination" xml:space="preserve"><value>O Windows negou acesso ao destino da Lixeira (erro 0x{0}).</value></data>
+  <data name="RemovalFileInUse" xml:space="preserve"><value>O arquivo está em uso por outro processo (erro 0x{0}).</value></data>
+  <data name="RemovalFileMissing" xml:space="preserve"><value>O arquivo não existe mais.</value></data>
+  <data name="RemovalOperationCancelled" xml:space="preserve"><value>A operação foi cancelada (erro 0x{0}).</value></data>
+  <data name="RemovalRequiresElevation" xml:space="preserve"><value>O Windows exige permissões elevadas para esta operação (erro 0x{0}); o aplicativo não elevará as permissões automaticamente.</value></data>
+  <data name="RemovalFileTooLarge" xml:space="preserve"><value>O arquivo é grande demais para a Lixeira (erro 0x{0}).</value></data>
+  <data name="RemovalFileTooDeep" xml:space="preserve"><value>O item está muito profundo na hierarquia de pastas para a Lixeira (erro 0x{0}).</value></data>
+  <data name="RemovalRecycleConfirmationFailed" xml:space="preserve"><value>O Windows não confirmou a movimentação do arquivo para a Lixeira (erro 0x{0}).</value></data>
+  <data name="RemovalRecycleFailed" xml:space="preserve"><value>O Windows não conseguiu mover o arquivo para a Lixeira (erro 0x{0}).</value></data>
+  <data name="ProgressStagePreparingScan" xml:space="preserve"><value>Preparando a busca</value></data>
+  <data name="SelectedSizeLabel" xml:space="preserve"><value>Selecionado: {0}</value></data>
+  <data name="GroupDuplicateSummary" xml:space="preserve"><value>{0:N0} arquivos / {1}</value></data>
+  <data name="GroupSimilarSummary" xml:space="preserve"><value>{0:N0} arquivos - {1}</value></data>
+  <data name="BitDepthValue" xml:space="preserve"><value>{0} bits de cor</value></data>
+  <data name="PhotoSummarySlightly" xml:space="preserve"><value>Levemente semelhantes: cerca de 80% de semelhança visual (limite {0}, tolerância de cor {1}). Agrupa fotos redimensionadas, salvas novamente, clareadas ou levemente editadas.</value></data>
+  <data name="PhotoSummarySomewhat" xml:space="preserve"><value>Moderadamente semelhantes: cerca de 88% de semelhança visual (limite {0}, tolerância de cor {1}). Mais rigoroso: ignora fotos pouco relacionadas.</value></data>
+  <data name="PhotoSummaryVery" xml:space="preserve"><value>Muito semelhantes: cerca de 94% de semelhança visual (limite {0}, tolerância de cor {1}). Agrupa apenas fotos quase idênticas.</value></data>
+  <data name="PhotoSummaryIdentical" xml:space="preserve"><value>Idênticas: agrupa somente arquivos com o mesmo conteúdo (SHA-256, byte a byte). Cópias redimensionadas, salvas novamente ou clareadas não são incluídas.</value></data>
+  <data name="PhotoSummaryCustom" xml:space="preserve"><value>Personalizado: limite visual {0}, tolerância de cor {1}. Ajuste os controles deslizantes nas Configurações.</value></data>
+  <data name="VideoSummarySlightly" xml:space="preserve"><value>Levemente semelhantes: limite dos quadros {0}, {1}, tolerância de cor {2}. Encontra recodificações, cortes e versões editadas.</value></data>
+  <data name="VideoSummarySomewhat" xml:space="preserve"><value>Moderadamente semelhantes: limite dos quadros {0}, {1}, tolerância de cor {2}. Equilibrado para cópias comuns.</value></data>
+  <data name="VideoSummaryVery" xml:space="preserve"><value>Muito semelhantes: limite dos quadros {0}, {1}, tolerância de cor {2}. Agrupa apenas vídeos quase idênticos.</value></data>
+  <data name="VideoSummaryIdentical" xml:space="preserve"><value>Idênticos: agrupa somente arquivos com o mesmo conteúdo (SHA-256, byte a byte). Cópias recodificadas, reduzidas ou cortadas não são incluídas.</value></data>
+  <data name="VideoSummaryCustom" xml:space="preserve"><value>Personalizado: limite dos quadros {0}, {1}, tolerância de cor {2}. Ajuste os controles deslizantes nas Configurações.</value></data>
+  <data name="DurationSameLength" xml:space="preserve"><value>mesma duração</value></data>
+  <data name="DurationWithin" xml:space="preserve"><value>duração dentro de ±{0} s</value></data>
+  <data name="DuplicateSummarySameFileName" xml:space="preserve"><value>Mesmo nome de arquivo: arquivos com o mesmo nome (incluindo a extensão) são agrupados, mesmo que o conteúdo seja diferente.</value></data>
+  <data name="DuplicateSummarySameBaseName" xml:space="preserve"><value>Mesmo nome, qualquer extensão: arquivos com o mesmo nome sem a extensão (por exemplo, relatorio.docx, relatorio.pdf e relatorio.png) são agrupados.</value></data>
+  <data name="DuplicateSummarySameContent" xml:space="preserve"><value>Mesmo conteúdo: somente cópias idênticas byte a byte são agrupadas (SHA-256), independentemente dos nomes.</value></data>
+  <data name="ResetSettingsTitle" xml:space="preserve"><value>Restaurar todas as configurações?</value></data>
+  <data name="ResetSettingsMessage" xml:space="preserve"><value>As opções de tema, busca, semelhança e limpeza voltarão aos valores padrão.</value></data>
+  <data name="ResetSettingsButton" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="ResetSettingsToast" xml:space="preserve"><value>As configurações voltaram aos valores padrão</value></data>
+  <data name="FrameRateValue" xml:space="preserve"><value>{0:0.##} fps</value></data>
+  <data name="DialogOkButton" xml:space="preserve"><value>OK</value></data>
+  <data name="SelectFolderToScan" xml:space="preserve"><value>Selecione uma pasta para buscar</value></data>
+</root>

@@ -20,16 +20,16 @@ public sealed class VideoScanService
     {
         var reporter = new ProgressReporter(progress);
 
-        reporter.Report("Checking video tools", 0, "Looking for FFmpeg...", indeterminate: true, force: true);
+        reporter.Report("ProgressStageCheckingVideoTools", 0, "ProgressLookingForFfmpeg", indeterminate: true, force: true);
         FfmpegPaths tools = FfmpegLocator.Locate(options.FfmpegFolder) ?? throw new VideoToolsMissingException();
 
-        reporter.Report("Looking for videos", 0, "Scanning the selected folders...", indeterminate: true, force: true);
+        reporter.Report("ProgressStageLookingForVideos", 0, "ProgressScanningSelectedFolders", indeterminate: true, force: true);
         var paths = await Task.Run(
             () => FileEnumerator.EnumerateFiles(
                 folders,
                 options.IncludeHiddenFiles,
                 cancellationToken,
-                count => reporter.Report("Looking for videos", 0, $"{Format.Count(count)} files found...", indeterminate: true)),
+                count => reporter.Report("ProgressStageLookingForVideos", 0, "ProgressFilesFound", [count], indeterminate: true)),
             cancellationToken).ConfigureAwait(false);
 
         var candidates = new List<FileItem>();
@@ -54,11 +54,11 @@ public sealed class VideoScanService
         int total = candidates.Count;
         if (total == 0)
         {
-            reporter.Report("Finishing up", 100, "No videos were found in the selected folders", force: true);
+            reporter.Report("ProgressStageFinishingUp", 100, "ProgressNoVideosFound", force: true);
             return [];
         }
 
-        reporter.Report("Analyzing videos", 0, $"Extracting key frames from {Format.Count(total)} videos...", force: true);
+        reporter.Report("ProgressStageAnalyzingVideos", 0, "ProgressExtractingVideoFrames", [total], force: true);
 
         var entries = new ConcurrentBag<FileItem>();
         int done = 0;
@@ -156,10 +156,9 @@ public sealed class VideoScanService
 
                 int processed = Interlocked.Increment(ref done);
                 int bad = Volatile.Read(ref skipped);
-                string detail = bad > 0
-                    ? $"Analyzed {Format.Count(processed)} of {Format.Count(total)} videos ({Format.Count(bad)} could not be read)"
-                    : $"Analyzed {Format.Count(processed)} of {Format.Count(total)} videos...";
-                reporter.Report("Analyzing videos", 97.0 * processed / total, detail);
+                string detailKey = bad > 0 ? "ProgressVideosAnalyzedWithErrors" : "ProgressVideosAnalyzed";
+                object?[] arguments = bad > 0 ? [processed, total, bad] : [processed, total];
+                reporter.Report("ProgressStageAnalyzingVideos", 97.0 * processed / total, detailKey, arguments);
             }).ConfigureAwait(false);
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -170,7 +169,7 @@ public sealed class VideoScanService
 
         if (exact)
         {
-            reporter.Report("Comparing videos", 97.5, "Looking for identical video files...", force: true);
+            reporter.Report("ProgressStageComparingVideos", 97.5, "ProgressLookingForIdenticalVideoFiles", force: true);
             var byContent = new Dictionary<(long Size, string Hash), List<FileItem>>();
             foreach (FileItem item in list)
             {
@@ -194,11 +193,11 @@ public sealed class VideoScanService
                 groups.Add(data);
             }
 
-            reporter.Report("Finishing up", 100, $"{Format.Count(groups.Count)} identical video groups found", force: true);
+            reporter.Report("ProgressStageFinishingUp", 100, "ProgressIdenticalVideoGroupsFound", [groups.Count], force: true);
             return groups;
         }
 
-        reporter.Report("Comparing videos", 97.5, "Looking for visually similar videos...", force: true);
+        reporter.Report("ProgressStageComparingVideos", 97.5, "ProgressLookingForSimilarVideos", force: true);
 
         int threshold = Math.Clamp(options.VideoThreshold, 0, 32);
         int colorTolerance = Math.Clamp(options.VideoColorTolerance, 0, 255);
@@ -238,7 +237,7 @@ public sealed class VideoScanService
             groups.Add(data);
         }
 
-        reporter.Report("Finishing up", 100, $"{Format.Count(groups.Count)} similar video groups found", force: true);
+        reporter.Report("ProgressStageFinishingUp", 100, "ProgressSimilarVideoGroupsFound", [groups.Count], force: true);
         return groups;
     }
 

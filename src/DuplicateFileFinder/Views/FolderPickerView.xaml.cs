@@ -21,7 +21,7 @@ public partial class FolderPickerView : UserControl
 
         var dialog = new OpenFolderDialog
         {
-            Title = "Select a folder to scan",
+            Title = App.Localization["SelectFolderToScan"],
             Multiselect = true
         };
         if (dialog.ShowDialog(Window.GetWindow(this)) == true)

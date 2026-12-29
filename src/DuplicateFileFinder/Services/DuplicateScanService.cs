@@ -27,15 +27,15 @@ public sealed class DuplicateScanService
         CancellationToken ct)
     {
         var reporter = new ProgressReporter(progress);
-        reporter.Report("Looking for files", 0, "Scanning the selected folders...", indeterminate: true, force: true);
+        reporter.Report("ProgressStageLookingForFiles", 0, "ProgressScanningSelectedFolders", indeterminate: true, force: true);
 
         var paths = FileEnumerator.EnumerateFiles(
             folders,
             options.IncludeHiddenFiles,
             ct,
-            count => reporter.Report("Looking for files", 0, $"{Format.Count(count)} files found...", indeterminate: true));
+            count => reporter.Report("ProgressStageLookingForFiles", 0, "ProgressFilesFound", [count], indeterminate: true));
 
-        reporter.Report("Looking for files", 0, $"{Format.Count(paths.Count)} files found", indeterminate: true, force: true);
+        reporter.Report("ProgressStageLookingForFiles", 0, "ProgressFilesFound", [paths.Count], indeterminate: true, force: true);
         ct.ThrowIfCancellationRequested();
 
         if (options.DuplicateMatchMode != DuplicateMatchMode.SameContent)
@@ -50,7 +50,7 @@ public sealed class DuplicateScanService
             if ((++index & 1023) == 0)
             {
                 ct.ThrowIfCancellationRequested();
-                reporter.Report("Comparing file sizes", 2, $"Measuring {Format.Count(index)} of {Format.Count(paths.Count)} files...");
+                reporter.Report("ProgressStageComparingFileSizes", 2, "ProgressMeasuringFiles", [index, paths.Count]);
             }
 
             try
@@ -81,11 +81,11 @@ public sealed class DuplicateScanService
 
         if (candidates.Count == 0)
         {
-            reporter.Report("Finishing up", 100, "No files with matching sizes were found", force: true);
+            reporter.Report("ProgressStageFinishingUp", 100, "ProgressNoFilesWithMatchingSizes", force: true);
             return [];
         }
 
-        reporter.Report("Comparing file contents", 5, $"{Format.Count(candidates.Count)} files have a matching size", force: true);
+        reporter.Report("ProgressStageComparingFileContents", 5, "ProgressFilesWithMatchingSize", [candidates.Count], force: true);
 
         // Step 2: quick hash of the first 16 KB.
         int total = candidates.Count;
@@ -108,7 +108,7 @@ public sealed class DuplicateScanService
             }
 
             int done = Interlocked.Increment(ref processed);
-            reporter.Report("Comparing file contents", 5 + 30.0 * done / total, $"Checking {Format.Count(done)} of {Format.Count(total)} candidate files...");
+            reporter.Report("ProgressStageComparingFileContents", 5 + 30.0 * done / total, "ProgressCheckingCandidateFiles", [done, total]);
         });
 
         var byQuick = new Dictionary<(long Size, string Hash), List<int>>();
@@ -158,12 +158,12 @@ public sealed class DuplicateScanService
                 }
 
                 int done = Interlocked.Increment(ref fullDone);
-                reporter.Report("Comparing file contents", 36 + 60.0 * done / fullTotal, $"Verifying full content: {Format.Count(done)} of {Format.Count(fullTotal)} files...");
+                reporter.Report("ProgressStageComparingFileContents", 36 + 60.0 * done / fullTotal, "ProgressVerifyingFullContent", [done, fullTotal]);
             });
         }
         else
         {
-            reporter.Report("Comparing file contents", 96, "Prefix comparison finished", force: true);
+            reporter.Report("ProgressStageComparingFileContents", 96, "ProgressPrefixComparisonFinished", force: true);
         }
 
         // Step 4: build the final groups keyed by size + content hash.
@@ -200,7 +200,7 @@ public sealed class DuplicateScanService
 
         // Step 5: create FileItems and pick the copy to keep for each group.
         var groups = new List<GroupData>(finals.Count);
-        reporter.Report("Building results", 97, "Preparing duplicate groups...", force: true);
+        reporter.Report("ProgressStageBuildingResults", 97, "ProgressPreparingDuplicateGroups", force: true);
         foreach (var files in finals.Values)
         {
             ct.ThrowIfCancellationRequested();
@@ -227,7 +227,7 @@ public sealed class DuplicateScanService
             groups.Add(data);
         }
 
-        reporter.Report("Finishing up", 100, $"{Format.Count(groups.Count)} duplicate groups found", force: true);
+        reporter.Report("ProgressStageFinishingUp", 100, "ProgressDuplicateGroupsFound", [groups.Count], force: true);
         return groups;
     }
 
@@ -238,8 +238,9 @@ public sealed class DuplicateScanService
         ProgressReporter reporter)
     {
         bool baseNameOnly = options.DuplicateMatchMode == DuplicateMatchMode.SameBaseName;
-        string stage = baseNameOnly ? "Comparing base names" : "Comparing file names";
-        reporter.Report(stage, 10, $"Grouping {Format.Count(paths.Count)} files by {(baseNameOnly ? "name without extension" : "file name")}...", force: true);
+        string stageKey = baseNameOnly ? "ProgressStageComparingBaseNames" : "ProgressStageComparingFileNames";
+        string detailKey = baseNameOnly ? "ProgressGroupingByBaseName" : "ProgressGroupingByFileName";
+        reporter.Report(stageKey, 10, detailKey, [paths.Count], force: true);
 
         long minimumSize = Math.Max(1, options.MinimumDuplicateBytes);
         var byName = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
@@ -266,7 +267,7 @@ public sealed class DuplicateScanService
             }
         }
 
-        reporter.Report("Building results", 90, "Preparing similar file groups...", force: true);
+        reporter.Report("ProgressStageBuildingResults", 90, "ProgressPreparingSimilarFileGroups", force: true);
         var groups = new List<GroupData>();
         foreach (var pair in byName)
         {
@@ -296,7 +297,7 @@ public sealed class DuplicateScanService
             groups.Add(data);
         }
 
-        reporter.Report("Finishing up", 100, $"{Format.Count(groups.Count)} similar file groups found", force: true);
+        reporter.Report("ProgressStageFinishingUp", 100, "ProgressSimilarFileGroupsFound", [groups.Count], force: true);
         return groups;
     }
 

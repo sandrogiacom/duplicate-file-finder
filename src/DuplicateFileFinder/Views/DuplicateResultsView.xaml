@@ -69,10 +69,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Filter:" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <TextBlock Text="{Binding [FilterLabel], Source={StaticResource Localization}}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,7,0"/>
                     <ComboBox Style="{StaticResource AppComboBox}" Width="138" ItemsSource="{Binding FilterOptions}"
                               DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Filter}"/>
-                    <TextBlock Text="Sort:" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="18,0,7,0"/>
+                    <TextBlock Text="{Binding [SortLabel], Source={StaticResource Localization}}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="18,0,7,0"/>
                     <ComboBox Style="{StaticResource AppComboBox}" Width="186" ItemsSource="{Binding SortOptions}"
                               DisplayMemberPath="Label" SelectedItem="{Binding SelectedSort}"/>
                     <Button Style="{StaticResource IconButton}" Margin="4,0,0,0" Command="{Binding ToggleSortDirectionCommand}" ToolTip="{Binding SortDirectionToolTip}">
@@ -80,12 +80,12 @@
                     </Button>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox Content="Select All" IsThreeState="True" IsChecked="{Binding AllGroupsCheckState, Mode=OneWay}"
+                    <CheckBox Content="{Binding [SelectAll], Source={StaticResource Localization}}" IsThreeState="True" IsChecked="{Binding AllGroupsCheckState, Mode=OneWay}"
                               Command="{Binding ToggleAllCommand}" FontWeight="SemiBold" FontSize="13" Margin="0,0,14,0"/>
-                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ChangeFoldersCommand}" Padding="12,7" MinHeight="34" ToolTip="Go back to the folder list to add or remove folders">
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ChangeFoldersCommand}" Padding="12,7" MinHeight="34" ToolTip="{Binding [FoldersTooltip], Source={StaticResource Localization}}">
                         <StackPanel Orientation="Horizontal">
                             <controls:Icon Geometry="{StaticResource IcoFolder2Open}" Width="14" Height="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="Folders" Margin="7,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
+                            <TextBlock Text="{Binding [Folders], Source={StaticResource Localization}}" Margin="7,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -114,7 +114,7 @@
                                     </Grid.ColumnDefinitions>
                                     <CheckBox IsChecked="{Binding GroupCheckState, Mode=OneWay}" VerticalAlignment="Center"
                                               Command="{Binding DataContext.ToggleGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                              CommandParameter="{Binding}" ToolTip="Keep the recommended copy and select all the others"/>
+                                              CommandParameter="{Binding}" ToolTip="{Binding [KeepRecommendedTooltip], Source={StaticResource Localization}}"/>
                                     <controls:FileTypeIcon Grid.Column="1" Kind="{Binding BestFile.IconKind}" Width="36" Height="36" Margin="10,0,0,0" VerticalAlignment="Center"/>
                                     <StackPanel Grid.Column="2" Margin="12,0,4,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
@@ -125,8 +125,8 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <StackPanel VerticalAlignment="Top" Margin="14,16" Visibility="{Binding HasGroups, Converter={StaticResource InvBoolToVis}}">
-                        <TextBlock Text="No groups to show" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                        <TextBlock Text="Adjust the filter or add more folders." Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding [NoGroups], Source={StaticResource Localization}}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                        <TextBlock Text="{Binding [AdjustFilter], Source={StaticResource Localization}}" Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -138,8 +138,8 @@
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30"
                                 Visibility="{Binding HasSelectedGroup, Converter={StaticResource InvBoolToVis}}">
                         <controls:Icon Geometry="{StaticResource IcoFiles}" Width="34" Height="34" Foreground="{DynamicResource TextMuted}"/>
-                        <TextBlock Text="Select a group on the left" Margin="0,10,0,0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Its files will be listed here so you can choose which copies to clean." Style="{StaticResource MutedText}" Margin="0,4,0,0" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320"/>
+                        <TextBlock Text="{Binding [SelectGroup], Source={StaticResource Localization}}" Margin="0,10,0,0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding [GroupFilesDescription], Source={StaticResource Localization}}" Style="{StaticResource MutedText}" Margin="0,4,0,0" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320"/>
                     </StackPanel>
 
                     <Grid Visibility="{Binding HasSelectedGroup, Converter={StaticResource BoolToVis}}">
@@ -159,10 +159,10 @@
                                     <TextBlock Text="{Binding SelectedGroup.HeaderSummary}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Style="{StaticResource LinkButton}" Content="Select Copies" Command="{Binding AutoSelectAllCommand}" FontSize="12.5"
-                                            ToolTip="Select every copy except the recommended one to keep, in all groups"/>
+                                    <Button Style="{StaticResource LinkButton}" Content="{Binding [SelectCopies], Source={StaticResource Localization}}" Command="{Binding AutoSelectAllCommand}" FontSize="12.5"
+                                            ToolTip="{Binding [SelectCopiesTooltip], Source={StaticResource Localization}}"/>
                                     <Border Width="1" Height="14" Background="{DynamicResource Divider}" Margin="8,0"/>
-                                    <Button Style="{StaticResource LinkButton}" Content="Unselect All" Command="{Binding UnselectAllCommand}" FontSize="12.5"/>
+                                    <Button Style="{StaticResource LinkButton}" Content="{Binding [UnselectAll], Source={StaticResource Localization}}" Command="{Binding UnselectAllCommand}" FontSize="12.5"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -174,15 +174,15 @@
                                         <Border Style="{StaticResource FileRow}" Tag="{Binding}" MouseLeftButtonDown="OnRowMouseDown">
                                             <Border.ContextMenu>
                                                 <ContextMenu>
-                                                    <MenuItem Header="Open File" Click="OnOpenFileClick">
+                                                    <MenuItem Header="{Binding [OpenFile], Source={StaticResource Localization}}" Click="OnOpenFileClick">
                                                         <MenuItem.Icon>
                                                             <controls:Icon Geometry="{StaticResource IcoBoxArrowUpRight}" Width="13" Height="13"/>
                                                         </MenuItem.Icon>
                                                     </MenuItem>
-                                                    <MenuItem Header="Open File Location" Click="OnOpenFileLocationClick"/>
+                                                    <MenuItem Header="{Binding [OpenFileLocation], Source={StaticResource Localization}}" Click="OnOpenFileLocationClick"/>
                                                     <Separator/>
-                                                    <MenuItem Header="Move to Recycle Bin" Click="OnRecycleClick"/>
-                                                    <MenuItem Header="Delete Permanently" Click="OnDeletePermanentlyClick"/>
+                                                    <MenuItem Header="{Binding [MoveToRecycleBin], Source={StaticResource Localization}}" Click="OnRecycleClick"/>
+                                                    <MenuItem Header="{Binding [DeletePermanently], Source={StaticResource Localization}}" Click="OnDeletePermanentlyClick"/>
                                                 </ContextMenu>
                                             </Border.ContextMenu>
                                             <Grid>
@@ -194,7 +194,7 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" ToolTip="Select this file for cleaning"/>
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" ToolTip="{Binding [SelectFileForCleaning], Source={StaticResource Localization}}"/>
 
                                                 <controls:FileTypeIcon Grid.Column="1" Kind="{Binding IconKind}" Width="36" Height="36" Margin="10,0,0,0" VerticalAlignment="Center"/>
 
@@ -202,8 +202,8 @@
                                                     <StackPanel Orientation="Horizontal">
                                                         <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" MaxWidth="420"/>
                                                         <Border Background="{DynamicResource AccentSoft}" CornerRadius="5" Padding="6,1,6,2" Margin="8,0,0,0" VerticalAlignment="Center"
-                                                                Visibility="{Binding IsBest, Converter={StaticResource BoolToVis}}" ToolTip="Recommended copy to keep">
-                                                            <TextBlock Text="KEEP" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
+                                                                Visibility="{Binding IsBest, Converter={StaticResource BoolToVis}}" ToolTip="{Binding [RecommendedCopy], Source={StaticResource Localization}}">
+                                                            <TextBlock Text="{Binding [KeepLabel], Source={StaticResource Localization}}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
                                                         </Border>
                                                     </StackPanel>
                                                     <TextBlock Text="{Binding Folder}" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Folder}" Margin="0,2,0,0"/>
@@ -214,7 +214,7 @@
                                                     <TextBlock Text="{Binding ModifiedText}" Style="{StaticResource MutedText}" FontSize="11.5" HorizontalAlignment="Right" Margin="0,2,0,0"/>
                                                 </StackPanel>
 
-                                                <Button Grid.Column="4" Style="{StaticResource IconButton}" Width="30" Height="30" ToolTip="More actions" Click="OnMoreClick" VerticalAlignment="Center">
+                                                <Button Grid.Column="4" Style="{StaticResource IconButton}" Width="30" Height="30" ToolTip="{Binding [MoreActions], Source={StaticResource Localization}}" Click="OnMoreClick" VerticalAlignment="Center">
                                                     <controls:Icon Geometry="{StaticResource IcoThreeDots}" Width="16" Height="16"/>
                                                 </Button>
                                             </Grid>
@@ -245,18 +245,18 @@
                     <StackPanel Orientation="Horizontal">
                         <RadioButton Style="{StaticResource SegmentRadio}" GroupName="DuplicateRemoval"
                                      IsChecked="{Binding Settings.PreferredRemovalMethod, Converter={StaticResource EnumMatch}, ConverterParameter=RecycleBin, Mode=OneWay}"
-                                     Command="{Binding UseRecycleBinCommand}" ToolTip="Move selected files to the Recycle Bin (recoverable)">
+                                     Command="{Binding UseRecycleBinCommand}" ToolTip="{Binding [RecycleBinTooltip], Source={StaticResource Localization}}">
                             <StackPanel Orientation="Horizontal">
                                 <controls:Icon Geometry="{StaticResource IcoTrash}" Width="13" Height="13" VerticalAlignment="Center"/>
-                                <TextBlock Text="Recycle Bin" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding [RecycleBin], Source={StaticResource Localization}}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource SegmentRadio}" GroupName="DuplicateRemoval"
                                      IsChecked="{Binding Settings.PreferredRemovalMethod, Converter={StaticResource EnumMatch}, ConverterParameter=Permanent, Mode=OneWay}"
-                                     Command="{Binding UsePermanentDeleteCommand}" ToolTip="Overwrite the selected files and delete them permanently">
+                                     Command="{Binding UsePermanentDeleteCommand}" ToolTip="{Binding [DeletePermanentlyTooltip], Source={StaticResource Localization}}">
                             <StackPanel Orientation="Horizontal">
                                 <controls:Icon Geometry="{StaticResource IcoTrash3Fill}" Width="13" Height="13" VerticalAlignment="Center"/>
-                                <TextBlock Text="Delete Permanently" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding [DeletePermanently], Source={StaticResource Localization}}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
@@ -277,7 +277,7 @@
                     CornerRadius="14" Padding="30,24" Effect="{StaticResource PopupShadow}" MinWidth="320">
                 <StackPanel>
                     <TextBlock Text="{Binding BusyText}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" TextAlignment="Center"/>
-                    <TextBlock Text="Please wait, this may take a moment for large files." Style="{StaticResource MutedText}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding [PleaseWaitLargeFiles], Source={StaticResource Localization}}" Style="{StaticResource MutedText}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Border>
         </Grid>

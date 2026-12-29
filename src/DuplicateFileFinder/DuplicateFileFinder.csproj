@@ -16,7 +16,7 @@
     <AssemblyTitle>Duplicate File Finder</AssemblyTitle>
     <Company>Duplicate File Finder</Company>
     <Description>Find and remove duplicate files, similar photos and similar videos.</Description>
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <SatelliteResourceLanguages>en;pt-BR</SatelliteResourceLanguages>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>

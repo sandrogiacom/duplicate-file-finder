@@ -6,11 +6,14 @@ namespace DuplicateFileFinder.Services;
 public readonly record struct FolderSpec(string Path, bool IncludeSubfolders);
 
 /// <summary>Progress information reported by the scan services.</summary>
-/// <param name="Stage">Short stage description, e.g. "Comparing file contents".</param>
+/// <param name="StageKey">Resource key for the short stage description.</param>
 /// <param name="Percent">Progress between 0 and 100 (ignored when <paramref name="IsIndeterminate"/> is true).</param>
-/// <param name="Detail">Secondary detail line.</param>
+/// <param name="DetailKey">Resource key for the secondary detail line.</param>
+/// <param name="Arguments">Values interpolated into the localized detail.</param>
 /// <param name="IsIndeterminate">True while the total amount of work is still unknown.</param>
-public sealed record ScanProgress(string Stage, double Percent, string Detail, bool IsIndeterminate = false);
+public sealed record ScanProgress(string StageKey, double Percent, string DetailKey, object?[] Arguments, bool IsIndeterminate = false);
+
+public sealed record LocalizedMessage(string Key, object?[] Arguments);
 
 /// <summary>A group of identical or similar files plus the copy recommended to keep.</summary>
 public sealed class GroupData
@@ -29,7 +32,7 @@ internal sealed class ProgressReporter
 
     public ProgressReporter(IProgress<ScanProgress>? progress) => _progress = progress;
 
-    public void Report(string stage, double percent, string detail, bool indeterminate = false, bool force = false)
+    public void Report(string stageKey, double percent, string detailKey, object?[]? arguments = null, bool indeterminate = false, bool force = false)
     {
         if (_progress is null) return;
         lock (_gate)
@@ -41,6 +44,6 @@ internal sealed class ProgressReporter
             _lastTicks = now;
             _lastPercent = rounded;
         }
-        _progress.Report(new ScanProgress(stage, Math.Clamp(percent, 0, 100), detail, indeterminate));
+        _progress.Report(new ScanProgress(stageKey, Math.Clamp(percent, 0, 100), detailKey, arguments ?? [], indeterminate));
     }
 }

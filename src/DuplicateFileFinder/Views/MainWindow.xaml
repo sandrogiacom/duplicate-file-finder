@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:DuplicateFileFinder.Controls"
         xmlns:views="clr-namespace:DuplicateFileFinder.Views"
         Title="Duplicate File Finder"
+        Language="{Binding EffectiveLanguage}"
         Icon="/Assets/app.ico"
         Width="1280" Height="820" MinWidth="1080" MinHeight="700"
         WindowStartupLocation="CenterScreen"
@@ -80,16 +81,16 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <controls:Icon Geometry="{StaticResource IcoShieldCheck}" Width="15" Height="15" Foreground="{DynamicResource Accent}"/>
-                            <TextBlock Text="100% offline &amp; private" Margin="7,0,0,0" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="{Binding [PrivacyBadge], Source={StaticResource Localization}}" Margin="7,0,0,0" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
                         </StackPanel>
                         <TextBlock Margin="0,5,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                   Text="Files are compared on your PC. Nothing is uploaded."/>
-                        <TextBlock Margin="0,8,0,0" FontSize="11" Foreground="{DynamicResource TextMuted}" Text="{Binding VersionText, StringFormat=Version {0}}"/>
+                                   Text="{Binding [PrivacyDescription], Source={StaticResource Localization}}"/>
+                        <TextBlock Margin="0,8,0,0" FontSize="11" Foreground="{DynamicResource TextMuted}" Text="{Binding VersionLabel}"/>
                     </StackPanel>
                 </Border>
 
                 <StackPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                    <TextBlock Text="SCAN" Margin="22,4,0,6" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                    <TextBlock Text="{Binding [ScanSection], Source={StaticResource Localization}}" Margin="22,4,0,6" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
                     <ItemsControl ItemsSource="{Binding NavItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

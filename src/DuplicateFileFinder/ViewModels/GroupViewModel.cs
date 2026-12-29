@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using DuplicateFileFinder.Models;
+using DuplicateFileFinder.Services;
 
 namespace DuplicateFileFinder.ViewModels;
 
@@ -10,14 +11,16 @@ namespace DuplicateFileFinder.ViewModels;
 public sealed class GroupViewModel : ObservableObject, IDisposable
 {
     private readonly ScanMode _mode;
+    private readonly LocalizationService _localization;
     private bool _suppressEvents;
     private bool _isExpanded;
     private bool? _groupCheckState;
     private int _selectedCount;
 
-    public GroupViewModel(IEnumerable<FileItem> files, FileItem best, ScanMode mode, bool expanded)
+    public GroupViewModel(IEnumerable<FileItem> files, FileItem best, ScanMode mode, bool expanded, LocalizationService? localization = null)
     {
         _mode = mode;
+        _localization = localization ?? new LocalizationService();
         BestFile = best;
         _isExpanded = expanded;
 
@@ -29,6 +32,7 @@ public sealed class GroupViewModel : ObservableObject, IDisposable
 
         foreach (FileItem file in ordered)
         {
+            file.SetLocalization(_localization);
             file.IsBest = ReferenceEquals(file, best);
             file.PropertyChanged += OnFilePropertyChanged;
         }
@@ -48,8 +52,14 @@ public sealed class GroupViewModel : ObservableObject, IDisposable
 
     /// <summary>The subtitle shown on group headers, e.g. "3 Files / 3.12 MB".</summary>
     public string HeaderSummary => _mode == ScanMode.DuplicateFiles
-        ? $"{FilesCount} Files / {Format.Bytes(TotalSize)}"
-        : $"{FilesCount} Files - {Format.Bytes(TotalSize)}";
+        ? _localization.Format("GroupDuplicateSummary", FilesCount, Format.Bytes(TotalSize, _localization.Culture))
+        : _localization.Format("GroupSimilarSummary", FilesCount, Format.Bytes(TotalSize, _localization.Culture));
+
+    public void RefreshPresentation()
+    {
+        OnPropertyChanged(nameof(HeaderSummary));
+        foreach (FileItem file in Files) file.RefreshPresentation();
+    }
 
     public bool IsExpanded
     {

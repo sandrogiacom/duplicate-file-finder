@@ -36,14 +36,24 @@ public sealed class FileRemovalService
     // Shell transfer operations and their COM references stay on the same STA thread.
     private static readonly StaWorkPool ShellPool = new(1, "ShellRecycle");
     private readonly Func<string, RecycleAttempt> _recycleOne;
+    private readonly LocalizationService _localization;
 
-    public FileRemovalService() : this(RecycleOne)
+    public FileRemovalService() : this(RecycleOne, new LocalizationService())
     {
     }
 
-    internal FileRemovalService(Func<string, RecycleAttempt> recycleOne)
+    public FileRemovalService(LocalizationService localization) : this(RecycleOne, localization)
+    {
+    }
+
+    internal FileRemovalService(Func<string, RecycleAttempt> recycleOne) : this(recycleOne, new LocalizationService())
+    {
+    }
+
+    internal FileRemovalService(Func<string, RecycleAttempt> recycleOne, LocalizationService localization)
     {
         _recycleOne = recycleOne ?? throw new ArgumentNullException(nameof(recycleOne));
+        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
     }
 
     public async Task<RemovalOutcome> RemoveAsync(
@@ -65,11 +75,11 @@ public sealed class FileRemovalService
             if (method == RemovalMethod.RecycleBin)
             {
                 RecycleAttempt attempt = await RecycleOneAsync(file.Path).ConfigureAwait(false);
-                error = attempt.Succeeded ? null : FormatRecycleError(attempt);
+                error = attempt.Succeeded ? null : FormatRecycleError(attempt, _localization);
             }
             else
             {
-                error = await Task.Run(() => ShredAndDelete(file.Path, Math.Clamp(overwritePasses, 1, 3)), cancellationToken).ConfigureAwait(false);
+                error = await Task.Run(() => ShredAndDelete(file.Path, Math.Clamp(overwritePasses, 1, 3), _localization), cancellationToken).ConfigureAwait(false);
             }
 
             if (error is null)
@@ -169,6 +179,30 @@ public sealed class FileRemovalService
         };
     }
 
+    internal static string FormatRecycleError(RecycleAttempt attempt, LocalizationService localization)
+    {
+        uint hresult = unchecked((uint)attempt.HResult);
+        string code = hresult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture);
+        if (attempt.Stage == RecycleFailureStage.RecycleBin || hresult is 0x80270036 or 0x8027003A)
+            return localization.Format("RemovalRecycleBinUnavailable", code);
+
+        string? key = hresult switch
+        {
+            0x80070005 or 0x80270021 => "RemovalWindowsDeniedSource",
+            0x80270022 => "RemovalWindowsDeniedDestination",
+            0x80070020 or 0x80070021 or 0x80270027 => "RemovalFileInUse",
+            0x80070002 or 0x80070003 or 0x80270023 => "RemovalFileMissing",
+            0x800704C7 or 0x80004004 or 0x80270000 or 0x80270001 => "RemovalOperationCancelled",
+            0x80270002 => "RemovalRequiresElevation",
+            0x80270037 => "RemovalFileTooLarge",
+            0x80270038 => "RemovalFileTooDeep",
+            _ when attempt.Stage == RecycleFailureStage.Confirmation => "RemovalRecycleConfirmationFailed",
+            _ => "RemovalRecycleFailed"
+        };
+
+        return key == "RemovalFileMissing" ? localization[key] : localization.Format(key, code);
+    }
+
     private static RecycleAttempt FailedRecycleAttempt(int hresult, RecycleFailureStage stage)
     {
         return new RecycleAttempt(hresult, stage, RecycledItemConfirmed: false);
@@ -180,11 +214,11 @@ public sealed class FileRemovalService
     }
 
     /// <summary>Overwrites the file content with zeros (and random data on extra passes), flushes and deletes it.</summary>
-    private static string? ShredAndDelete(string path, int passes)
+    private static string? ShredAndDelete(string path, int passes, LocalizationService localization)
     {
         try
         {
-            if (!File.Exists(path)) return "The file no longer exists.";
+            if (!File.Exists(path)) return localization["RemovalFileMissing"];
 
             var info = new FileInfo(path);
             if (info.IsReadOnly) info.IsReadOnly = false;

@@ -20,6 +20,7 @@ public sealed class AppSettings : ViewModels.ObservableObject
     private int _videoDurationToleranceSeconds = ComparisonPresets.SomewhatDurationTolerance;
     private bool _videoExactOnly;
     private string _ffmpegFolder = string.Empty;
+    private string? _uiLanguage;
 
     /// <summary>Theme: System, Light or Dark.</summary>
     public AppTheme Theme
@@ -271,8 +272,25 @@ public sealed class AppSettings : ViewModels.ObservableObject
         set => SetProperty(ref _ffmpegFolder, value?.Trim() ?? string.Empty);
     }
 
+    /// <summary>Explicit interface language; null follows the Windows display language.</summary>
+    public string? UiLanguage
+    {
+        get => _uiLanguage;
+        set
+        {
+            string? normalized = value?.Trim().ToLowerInvariant() switch
+            {
+                "pt-br" => "pt-BR",
+                "en-us" => "en-US",
+                _ => null
+            };
+            SetProperty(ref _uiLanguage, normalized);
+        }
+    }
+
     public void ResetToDefaults()
     {
+        UiLanguage = null;
         Theme = AppTheme.System;
         MinimumFileSizeKb = 1;
         IncludeHiddenFiles = false;

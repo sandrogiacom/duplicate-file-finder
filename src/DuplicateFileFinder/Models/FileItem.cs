@@ -14,6 +14,7 @@ public sealed class FileItem : ObservableObject
     private ImageSource? _preview;
     private bool _thumbnailRequested;
     private bool _previewRequested;
+    private LocalizationService? _localization;
 
     public string Path { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
@@ -99,15 +100,38 @@ public sealed class FileItem : ObservableObject
         OnPropertyChanged(nameof(Preview));
     }
 
-    public string SizeText => Format.Bytes(Size);
-    public string ModifiedText => Format.DateTimeShort(Modified);
-    public string CreatedText => Format.DateTimeShort(Created);
-    public string AccessedText => Format.DateTimeShort(Accessed);
+    public string SizeText => Format.Bytes(Size, _localization?.Culture);
+    public string ModifiedText => Format.DateTimeShort(Modified, _localization?.Culture);
+    public string CreatedText => Format.DateTimeShort(Created, _localization?.Culture);
+    public string AccessedText => Format.DateTimeShort(Accessed, _localization?.Culture);
     public string FolderDisplay => Folder;
     public string DurationText => Duration > TimeSpan.Zero ? Format.Duration(Duration) : string.Empty;
     public string DimensionsText => Width > 0 && Height > 0 ? $"{Width}x{Height}" : "—";
-    public string BitDepthText => ColorDepth > 0 ? $"{ColorDepth}-bit Color" : "—";
-    public string FrameRateText => FrameRate > 0 ? $"{FrameRate:0.##} fps" : "—";
+    public string BitDepthText => ColorDepth > 0
+        ? _localization?.Format("BitDepthValue", ColorDepth) ?? $"{ColorDepth}-bit Color"
+        : "—";
+    public string FrameRateText => FrameRate > 0
+        ? _localization?.Format("FrameRateValue", FrameRate) ?? $"{FrameRate:0.##} fps"
+        : "—";
+
+    public void RefreshPresentation()
+    {
+        OnPropertyChanged(nameof(SizeText));
+        OnPropertyChanged(nameof(ModifiedText));
+        OnPropertyChanged(nameof(CreatedText));
+        OnPropertyChanged(nameof(AccessedText));
+        OnPropertyChanged(nameof(DurationText));
+        OnPropertyChanged(nameof(DimensionsText));
+        OnPropertyChanged(nameof(BitDepthText));
+        OnPropertyChanged(nameof(FrameRateText));
+        OnPropertyChanged(nameof(MetaText));
+    }
+
+    internal void SetLocalization(LocalizationService localization)
+    {
+        _localization = localization;
+        RefreshPresentation();
+    }
 
     /// <summary>Compact meta used in the file rows of similar photos/videos.</summary>
     public string MetaText

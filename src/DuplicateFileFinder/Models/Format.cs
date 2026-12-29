@@ -8,8 +8,9 @@ public static class Format
     private static readonly string[] Units = ["B", "KB", "MB", "GB", "TB", "PB"];
 
     /// <summary>Formats a byte count such as "1.04 MB" or "696.39 KB".</summary>
-    public static string Bytes(long bytes)
+    public static string Bytes(long bytes, CultureInfo? culture = null)
     {
+        culture ??= CultureInfo.CurrentCulture;
         if (bytes < 0) bytes = 0;
         double value = bytes;
         int unit = 0;
@@ -19,8 +20,8 @@ public static class Format
             unit++;
         }
 
-        if (unit == 0) return $"{bytes} B";
-        return string.Create(CultureInfo.InvariantCulture, $"{value:0.##} {Units[unit]}");
+        if (unit == 0) return $"{bytes.ToString("N0", culture)} B";
+        return $"{value.ToString("0.##", culture)} {Units[unit]}";
     }
 
     /// <summary>Formats a duration as hh:mm:ss (hours can exceed 24).</summary>
@@ -32,9 +33,9 @@ public static class Format
     }
 
     /// <summary>Short human readable date/time for lists.</summary>
-    public static string DateTimeShort(DateTime value) =>
-        value == default ? "-" : value.ToString("g", CultureInfo.CurrentCulture);
+    public static string DateTimeShort(DateTime value, CultureInfo? culture = null) =>
+        value == default ? "-" : value.ToString("g", culture ?? CultureInfo.CurrentCulture);
 
     /// <summary>Compact count, e.g. 1,234.</summary>
-    public static string Count(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
+    public static string Count(long value, CultureInfo? culture = null) => value.ToString("N0", culture ?? CultureInfo.CurrentCulture);
 }
