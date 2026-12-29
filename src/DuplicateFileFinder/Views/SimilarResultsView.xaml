@@ -1,0 +1,386 @@
+﻿<UserControl x:Class="DuplicateFileFinder.Views.SimilarResultsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DuplicateFileFinder.Controls">
+    <UserControl.Resources>
+        <Style x:Key="RunButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsPermanentRemoval}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Danger}"/>
+                    <Setter Property="Template" Value="{StaticResource DangerPillTemplate}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TileBorder" TargetType="Border">
+            <Setter Property="Width" Value="142"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource RowHover}"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SelectedRowBg}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SpecLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+        </Style>
+        <Style x:Key="SpecValue" TargetType="TextBlock">
+            <Setter Property="Grid.Column" Value="1"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="24,11">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Sort:" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <ComboBox Style="{StaticResource AppComboBox}" Width="190" ItemsSource="{Binding SortOptions}"
+                              DisplayMemberPath="Label" SelectedItem="{Binding SelectedSort}"/>
+                    <Button Style="{StaticResource IconButton}" Margin="4,0,0,0" Command="{Binding ToggleSortDirectionCommand}" ToolTip="{Binding SortDirectionToolTip}">
+                        <controls:Icon Geometry="{Binding SortDirectionIcon}" Width="15" Height="15"/>
+                    </Button>
+                    <TextBlock Text="Groups are expanded by default. Use the chevron to collapse one." Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="14,0,0,0" FontSize="12"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource PillOutlineButton}" Command="{Binding AutoSelectAllCommand}" Height="34" MinWidth="110"
+                            ToolTip="Keep the highest quality file of every group and select all the others">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Geometry="{StaticResource IcoMagic}" Width="13" Height="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="Auto Select" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding UnselectAllCommand}" Height="34" MinHeight="34" Padding="11,6" Margin="8,0,0,0" ToolTip="Clear the selection of every file">
+                        <TextBlock Text="Unselect All" FontSize="12.5"/>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ChangeFoldersCommand}" Height="34" MinHeight="34" Padding="11,6" Margin="8,0,0,0" ToolTip="Go back to the folder list to add or remove folders">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Geometry="{StaticResource IcoFolder2Open}" Width="14" Height="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Folders" Margin="7,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main -->
+        <Grid Grid.Row="1" Margin="20,14,20,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="352"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Groups & thumbnails -->
+            <Border Grid.Column="0" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14">
+                <Grid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,10,12,4"
+                                  Visibility="{Binding HasGroups, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding Groups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <!-- Group header -->
+                                            <Border Background="{DynamicResource GroupHeaderBg}" CornerRadius="10" Padding="8,7" Margin="0,0,0,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox IsChecked="{Binding GroupCheckState, Mode=OneWay}" VerticalAlignment="Center"
+                                                              Command="{Binding DataContext.ToggleGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                              CommandParameter="{Binding}" ToolTip="Keep the best file and select the other copies"/>
+                                                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="26" Height="26" Margin="6,0,0,0"
+                                                            Command="{Binding DataContext.ToggleExpandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}" ToolTip="Expand or collapse this group">
+                                                        <controls:Icon Geometry="{Binding ChevronIcon}" Width="13" Height="13"/>
+                                                    </Button>
+                                                    <controls:FileTypeIcon Grid.Column="2" Kind="{Binding BestFile.IconKind}" Width="28" Height="28" Margin="4,0,0,0" VerticalAlignment="Center"/>
+                                                    <StackPanel Grid.Column="3" Margin="10,0,10,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding HeaderSummary}" Style="{StaticResource MutedText}" FontSize="12" Margin="0,1,0,0"/>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="4" Background="{DynamicResource AccentSoft}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <controls:Icon Geometry="{StaticResource IcoStars}" Width="11" Height="11" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="Best kept automatically" Margin="5,0,0,0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Files -->
+                                            <ItemsControl ItemsSource="{Binding Files}" Margin="4,0,0,0"
+                                                          Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource TileBorder}" MouseLeftButtonDown="OnTileMouseDown" ToolTip="{Binding Folder}">
+                                                            <Border.ContextMenu>
+                                                                <ContextMenu>
+                                                                    <MenuItem Header="Open File" Click="OnOpenFileClick"/>
+                                                                    <MenuItem Header="Open File Location" Click="OnOpenFileLocationClick"/>
+                                                                    <Separator/>
+                                                                    <MenuItem Header="Move to Recycle Bin" Click="OnRecycleClick"/>
+                                                                    <MenuItem Header="Delete Permanently" Click="OnDeletePermanentlyClick"/>
+                                                                </ContextMenu>
+                                                            </Border.ContextMenu>
+                                                            <StackPanel>
+                                                                <Border Height="94" CornerRadius="8" Background="{DynamicResource ThumbBg}" ClipToBounds="True">
+                                                                    <Grid>
+                                                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                        <controls:FileTypeIcon Kind="{Binding IconKind}" Width="36" Height="36" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                               Visibility="{Binding Thumbnail, Converter={StaticResource InvNullToVis}}"/>
+                                                                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5" Background="{DynamicResource Accent}" CornerRadius="5" Padding="6,2"
+                                                                                Visibility="{Binding IsBest, Converter={StaticResource BoolToVis}}">
+                                                                            <TextBlock Text="BEST" FontSize="9.5" FontWeight="Bold" Foreground="White"/>
+                                                                        </Border>
+                                                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Background="{DynamicResource CardBg}" CornerRadius="6" Padding="3">
+                                                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" ToolTip="Select this file"/>
+                                                                        </Border>
+                                                                    </Grid>
+                                                                </Border>
+                                                                <TextBlock Text="{Binding Name}" Margin="2,7,2,0" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                                <StackPanel Orientation="Horizontal" Margin="2,2,2,0">
+                                                                    <TextBlock Text="{Binding MetaText}" Style="{StaticResource MutedText}" FontSize="11.5"/>
+                                                                    <TextBlock Text="{Binding SizeText}" Style="{StaticResource MutedText}" FontSize="11.5" Margin="6,0,0,0"/>
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Empty state -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="40" Visibility="{Binding HasGroups, Converter={StaticResource InvBoolToVis}}">
+                        <Border Width="64" Height="64" CornerRadius="18" Background="{Binding ModeTileBrush}" HorizontalAlignment="Center" Opacity="0.9">
+                            <controls:Icon Geometry="{Binding ModeIcon}" Width="30" Height="30" Foreground="White"/>
+                        </Border>
+                        <TextBlock Text="{Binding EmptyTitle}" Margin="0,16,0,0" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="440"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Details pane -->
+            <Border Grid.Column="2" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14">
+                <Grid>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24"
+                                Visibility="{Binding HasSelectedFile, Converter={StaticResource InvBoolToVis}}">
+                        <controls:Icon Geometry="{StaticResource IcoInfoCircleFill}" Width="28" Height="28" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock Text="No file selected" Margin="0,10,0,0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Click a thumbnail to see its preview and details." Style="{StaticResource MutedText}" Margin="0,4,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="16,16,16,14"
+                                  Visibility="{Binding HasSelectedFile, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <Border Height="212" CornerRadius="12" Background="{DynamicResource PreviewBg}" ClipToBounds="True">
+                                <Grid>
+                                    <Image Source="{Binding SelectedFile.Preview}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="6"/>
+                                    <controls:FileTypeIcon Kind="{Binding SelectedFile.IconKind}" Width="52" Height="52" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Visibility="{Binding SelectedFile.Preview, Converter={StaticResource InvNullToVis}}"/>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="{Binding SelectedFile.Name}" Margin="2,14,2,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding SelectedFile.Folder}" Margin="2,4,2,0" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedFile.Folder}"/>
+
+                            <Border Height="1" Background="{DynamicResource Divider}" Margin="0,13,0,13"/>
+
+                            <StackPanel DataContext="{Binding SelectedFile}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Type" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding TypeName}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Size" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding SizeText}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Created" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding CreatedText}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Modified" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding ModifiedText}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+
+                                <!-- Photo specific -->
+                                <Grid Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Dimension" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding DimensionsText}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+                                <Grid Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Bit-Depth" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding BitDepthText}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+
+                                <!-- Video specific -->
+                                <Grid Visibility="{Binding IsVideo, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Resolution" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding DimensionsText}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+                                <Grid Visibility="{Binding IsVideo, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Frame Rate" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding FrameRateText}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+                                <Grid Visibility="{Binding IsVideo, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Length" Style="{StaticResource SpecLabel}"/>
+                                    <TextBlock Text="{Binding DurationText}" Style="{StaticResource SpecValue}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <UniformGrid Columns="2" Margin="0,8,0,0">
+                                <Button Style="{StaticResource SecondaryButton}" Click="OnOpenSelectedClick" Margin="0,0,4,0" Padding="8,7" MinHeight="34">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:Icon Geometry="{StaticResource IcoBoxArrowUpRight}" Width="13" Height="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Open File" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButton}" Click="OnOpenSelectedLocationClick" Margin="4,0,0,0" Padding="8,7" MinHeight="34">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:Icon Geometry="{StaticResource IcoFolder2Open}" Width="13" Height="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Open Location" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
+                                    </StackPanel>
+                                </Button>
+                            </UniformGrid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Footer actions -->
+        <Border Grid.Row="2" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="24,11">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectionSummary}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBlock Text="{Binding RemovalHint}" Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <Border Grid.Column="1" Background="{DynamicResource ContentPanelBg}" BorderBrush="{DynamicResource Divider}" BorderThickness="1" CornerRadius="11" Padding="3" Margin="12,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource SegmentRadio}" GroupName="SimilarRemoval"
+                                     IsChecked="{Binding Settings.PreferredRemovalMethod, Converter={StaticResource EnumMatch}, ConverterParameter=RecycleBin, Mode=OneWay}"
+                                     Command="{Binding UseRecycleBinCommand}" ToolTip="Move selected files to the Recycle Bin (recoverable)">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Geometry="{StaticResource IcoTrash}" Width="13" Height="13" VerticalAlignment="Center"/>
+                                <TextBlock Text="Recycle Bin" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource SegmentRadio}" GroupName="SimilarRemoval"
+                                     IsChecked="{Binding Settings.PreferredRemovalMethod, Converter={StaticResource EnumMatch}, ConverterParameter=Permanent, Mode=OneWay}"
+                                     Command="{Binding UsePermanentDeleteCommand}" ToolTip="Overwrite the selected files and delete them permanently">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Geometry="{StaticResource IcoTrash3Fill}" Width="13" Height="13" VerticalAlignment="Center"/>
+                                <TextBlock Text="Delete Permanently" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+
+                <Button Grid.Column="2" Style="{StaticResource RunButton}" Command="{Binding RunRemovalCommand}" ToolTip="{Binding PrimaryActionToolTip}" MinWidth="150">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Geometry="{StaticResource IcoTrash3Fill}" Width="15" Height="15" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding PrimaryActionText}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Busy overlay -->
+        <Grid Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource OverlayBg}" Visibility="{Binding IsRemoving, Converter={StaticResource BoolToVis}}" Panel.ZIndex="30">
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
+                    CornerRadius="14" Padding="30,24" Effect="{StaticResource PopupShadow}" MinWidth="320">
+                <StackPanel>
+                    <TextBlock Text="{Binding BusyText}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" TextAlignment="Center"/>
+                    <TextBlock Text="Please wait, this may take a moment for large files." Style="{StaticResource MutedText}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

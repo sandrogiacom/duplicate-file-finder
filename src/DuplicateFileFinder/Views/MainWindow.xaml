@@ -1,0 +1,132 @@
+﻿<Window x:Class="DuplicateFileFinder.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:DuplicateFileFinder.Controls"
+        xmlns:views="clr-namespace:DuplicateFileFinder.Views"
+        Title="Duplicate File Finder"
+        Icon="/Assets/app.ico"
+        Width="1280" Height="820" MinWidth="1080" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBg}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="{StaticResource AppFont}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Window.Resources>
+        <Style x:Key="NavButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="10,2"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,10,12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Indicator" Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource Accent}"
+                                        HorizontalAlignment="Left" Margin="-12,0,0,0" Visibility="Collapsed"/>
+                                <controls:Icon x:Name="Glyph" Geometry="{Binding Icon}" Width="17" Height="17" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="Label" Grid.Column="1" Text="{Binding Label}" Margin="12,0,0,0" FontSize="13.5"
+                                           FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavHoverBg}"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavSelectedBg}"/>
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource NavSelectedFg}"/>
+                                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource NavSelectedFg}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="228"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBg}" BorderBrush="{DynamicResource SidebarBorder}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,22,16,18" Orientation="Horizontal">
+                    <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource TileBlue}">
+                        <controls:Icon Geometry="{StaticResource IcoFiles}" Width="21" Height="21" Foreground="White"/>
+                    </Border>
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Duplicate File" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" LineHeight="17"/>
+                        <TextBlock Text="Finder" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Accent}" LineHeight="17"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom" Margin="16,0,16,18" Padding="12" CornerRadius="11" Background="{DynamicResource NavSelectedBg}" BorderBrush="{DynamicResource SidebarBorder}" BorderThickness="1">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Geometry="{StaticResource IcoShieldCheck}" Width="15" Height="15" Foreground="{DynamicResource Accent}"/>
+                            <TextBlock Text="100% offline &amp; private" Margin="7,0,0,0" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                        </StackPanel>
+                        <TextBlock Margin="0,5,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                   Text="Files are compared on your PC. Nothing is uploaded."/>
+                        <TextBlock Margin="0,8,0,0" FontSize="11" Foreground="{DynamicResource TextMuted}" Text="{Binding VersionText, StringFormat=Version {0}}"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel DockPanel.Dock="Top" Margin="0,4,0,0">
+                    <TextBlock Text="SCAN" Margin="22,4,0,6" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                    <ItemsControl ItemsSource="{Binding NavItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource NavButton}"
+                                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding Page}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <Grid Grid.Column="1" Background="{DynamicResource WindowBg}">
+            <views:HomeView Visibility="{Binding IsHomeVisible, Converter={StaticResource BoolToVis}}"/>
+
+            <views:ModeView DataContext="{Binding DuplicateSession}"
+                            Visibility="{Binding DataContext.IsDuplicateVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+            <views:ModeView DataContext="{Binding PhotoSession}"
+                            Visibility="{Binding DataContext.IsPhotosVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+            <views:ModeView DataContext="{Binding VideoSession}"
+                            Visibility="{Binding DataContext.IsVideosVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+
+            <views:SettingsView Visibility="{Binding IsSettingsVisible, Converter={StaticResource BoolToVis}}"/>
+            <views:HelpView Visibility="{Binding IsHelpVisible, Converter={StaticResource BoolToVis}}"/>
+
+            <!-- Toast -->
+            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,22"
+                    Background="{DynamicResource ToastBg}" CornerRadius="11" Padding="15,11"
+                    Visibility="{Binding ToastVisible, Converter={StaticResource BoolToVis}}"
+                    IsHitTestVisible="False" Effect="{StaticResource PopupShadow}" Panel.ZIndex="20">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Geometry="{StaticResource IcoCheckLg}" Width="15" Height="15" Foreground="{DynamicResource ToastFg}"/>
+                    <TextBlock Text="{Binding ToastMessage}" Foreground="{DynamicResource ToastFg}" Margin="9,0,0,0" FontSize="13" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

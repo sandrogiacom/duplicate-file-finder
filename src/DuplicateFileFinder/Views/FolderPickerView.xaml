@@ -1,0 +1,266 @@
+﻿<UserControl x:Class="DuplicateFileFinder.Views.FolderPickerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:DuplicateFileFinder.Controls"
+             AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="900" Margin="30,20,30,28">
+
+            <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,0,0,10"
+                    Command="{Binding BackToResultsCommand}"
+                    Visibility="{Binding HasPreviousResults, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <controls:Icon Geometry="{StaticResource IcoArrowLeft}" Width="13" Height="13" VerticalAlignment="Center"/>
+                    <TextBlock Text="Back to previous results" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+            <!-- Comparison options for the current mode -->
+            <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14" Margin="0,0,0,16">
+                <StackPanel Margin="20,18,20,18">
+                    <TextBlock Text="Comparison Options" Style="{StaticResource SectionHeader}"/>
+
+                    <!-- Duplicate &amp; similar files -->
+                    <StackPanel Visibility="{Binding IsDuplicateMode, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Choose how files are matched before starting the scan. The same option is available in Settings." Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                        <UniformGrid Columns="3" Margin="0,12,0,0">
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="0,0,5,0"
+                                         IsChecked="{Binding Settings.DuplicateMatchMode, Converter={StaticResource EnumMatch}, ConverterParameter=SameContent, Mode=OneWay}"
+                                         Command="{Binding SetDuplicateMatchModeCommand}" CommandParameter="SameContent">
+                                <StackPanel>
+                                    <TextBlock Text="Same Content" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="Exact copies (SHA-256)" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="2,0,2,0"
+                                         IsChecked="{Binding Settings.DuplicateMatchMode, Converter={StaticResource EnumMatch}, ConverterParameter=SameFileName, Mode=OneWay}"
+                                         Command="{Binding SetDuplicateMatchModeCommand}" CommandParameter="SameFileName">
+                                <StackPanel>
+                                    <TextBlock Text="Same File Name" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="Same name and extension" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="5,0,0,0"
+                                         IsChecked="{Binding Settings.DuplicateMatchMode, Converter={StaticResource EnumMatch}, ConverterParameter=SameBaseName, Mode=OneWay}"
+                                         Command="{Binding SetDuplicateMatchModeCommand}" CommandParameter="SameBaseName">
+                                <StackPanel>
+                                    <TextBlock Text="Same Name, Any Extension" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="e.g. report.docx and report.pdf" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
+                        <TextBlock Text="{Binding Settings.DuplicateComparisonSummary}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="19" Margin="2,11,0,0"/>
+                    </StackPanel>
+
+                    <!-- Similar photos -->
+                    <StackPanel Visibility="{Binding IsPhotoMode, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Choose how similar two photos must be. Fine-tune the numeric thresholds in Settings if needed." Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                        <UniformGrid Columns="4" Margin="0,12,0,0">
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="0,0,4,0"
+                                         IsChecked="{Binding Settings.PhotoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=SlightlySimilar, Mode=OneWay}"
+                                         Command="{Binding SetPhotoLevelCommand}" CommandParameter="SlightlySimilar">
+                                <StackPanel>
+                                    <TextBlock Text="Slightly Similar" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="~80% visual match" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="2,0,2,0"
+                                         IsChecked="{Binding Settings.PhotoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=SomewhatSimilar, Mode=OneWay}"
+                                         Command="{Binding SetPhotoLevelCommand}" CommandParameter="SomewhatSimilar">
+                                <StackPanel>
+                                    <TextBlock Text="Somewhat Similar" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="~88% visual match" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="2,0,2,0"
+                                         IsChecked="{Binding Settings.PhotoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=VerySimilar, Mode=OneWay}"
+                                         Command="{Binding SetPhotoLevelCommand}" CommandParameter="VerySimilar">
+                                <StackPanel>
+                                    <TextBlock Text="Very Similar" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="~94% visual match" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="4,0,0,0"
+                                         IsChecked="{Binding Settings.PhotoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=Identical, Mode=OneWay}"
+                                         Command="{Binding SetPhotoLevelCommand}" CommandParameter="Identical">
+                                <StackPanel>
+                                    <TextBlock Text="Identical" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="Byte-for-byte copy" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
+                        <TextBlock Text="{Binding Settings.PhotoComparisonSummary}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="19" Margin="2,11,0,0"/>
+                    </StackPanel>
+
+                    <!-- Similar videos -->
+                    <StackPanel Visibility="{Binding IsVideoMode, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Choose how similar two videos must be, including how much their lengths may differ. Fine-tune in Settings if needed." Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                        <UniformGrid Columns="4" Margin="0,12,0,0">
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="0,0,4,0"
+                                         IsChecked="{Binding Settings.VideoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=SlightlySimilar, Mode=OneWay}"
+                                         Command="{Binding SetVideoLevelCommand}" CommandParameter="SlightlySimilar">
+                                <StackPanel>
+                                    <TextBlock Text="Slightly Similar" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="±5 s length · catches edits" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="2,0,2,0"
+                                         IsChecked="{Binding Settings.VideoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=SomewhatSimilar, Mode=OneWay}"
+                                         Command="{Binding SetVideoLevelCommand}" CommandParameter="SomewhatSimilar">
+                                <StackPanel>
+                                    <TextBlock Text="Somewhat Similar" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="±2 s length · balanced" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="2,0,2,0"
+                                         IsChecked="{Binding Settings.VideoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=VerySimilar, Mode=OneWay}"
+                                         Command="{Binding SetVideoLevelCommand}" CommandParameter="VerySimilar">
+                                <StackPanel>
+                                    <TextBlock Text="Very Similar" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="±1 s length · near copies" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource ChoiceCard}" Margin="4,0,0,0"
+                                         IsChecked="{Binding Settings.VideoMatchLevel, Converter={StaticResource EnumMatch}, ConverterParameter=Identical, Mode=OneWay}"
+                                         Command="{Binding SetVideoLevelCommand}" CommandParameter="Identical">
+                                <StackPanel>
+                                    <TextBlock Text="Identical" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="Byte-for-byte copy" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
+                        <TextBlock Text="{Binding Settings.VideoComparisonSummary}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="19" Margin="2,11,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Common folders -->
+            <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14">
+                <StackPanel>
+                    <StackPanel Margin="20,18,20,6">
+                        <TextBlock Text="Common Folders" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="Add the folders you want to scan. They are added as a whole, together with their subfolders." Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding KnownFolders}" Margin="10,4,10,14">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Row" Padding="10,9" CornerRadius="10" Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+                                            <controls:Icon Geometry="{Binding Icon}" Width="18" Height="18" Foreground="{DynamicResource Accent}"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                            <TextBlock Text="{Binding Path}" Style="{StaticResource MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Style="{StaticResource PillOutlineButton}" VerticalAlignment="Center"
+                                                Content="{Binding ButtonText}" IsEnabled="{Binding CanAdd}"
+                                                Command="{Binding DataContext.AddKnownFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowHover}"/>
+                                    </Trigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Custom folders -->
+            <Border Margin="0,16,0,0" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="14">
+                <StackPanel Margin="20,18,20,18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Custom Folders" Style="{StaticResource SectionHeader}"/>
+                            <TextBlock Text="Any folder on your PC or on a drive. Each folder keeps its own subfolder setting." Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Click="OnAddFolderClick" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Geometry="{StaticResource IcoFolderPlus}" Width="15" Height="15" VerticalAlignment="Center"/>
+                                <TextBlock Text="Add Folder..." Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Border Margin="0,14,0,0" Padding="16,16" CornerRadius="11" BorderBrush="{DynamicResource Divider}" BorderThickness="1"
+                            Visibility="{Binding HasFolders, Converter={StaticResource InvBoolToVis}}">
+                        <StackPanel HorizontalAlignment="Center">
+                            <controls:Icon Geometry="{StaticResource IcoFolder2Open}" Width="26" Height="26" Foreground="{DynamicResource TextMuted}"/>
+                            <TextBlock Text="No folders added yet" Margin="0,8,0,0" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Pick a common folder above, click &quot;Add Folder...&quot;, or drag and drop folders here." Style="{StaticResource MutedText}" Margin="0,3,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Folders}" Margin="0,10,0,0"
+                                  Visibility="{Binding HasFolders, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Row" Padding="8,7" CornerRadius="9" Background="Transparent" Margin="0,1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentSoft}" VerticalAlignment="Center">
+                                            <controls:Icon Geometry="{StaticResource IcoFolderFill}" Width="15" Height="15" Foreground="{DynamicResource Accent}"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{Binding Path}" Margin="11,0,12,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                        <CheckBox Grid.Column="2" Content="Subfolders" IsChecked="{Binding IncludeSubfolders}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="3" Style="{StaticResource IconButton}" Width="28" Height="28" ToolTip="Remove this folder"
+                                                Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <controls:Icon Geometry="{StaticResource IcoXLg}" Width="13" Height="13"/>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowHover}"/>
+                                    </Trigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Footer actions -->
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <controls:Icon Geometry="{StaticResource IcoInfoCircleFill}" Width="14" Height="14" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                    <TextBlock Text="Folders are read only — nothing is changed until you clean or delete files." Style="{StaticResource MutedText}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource PillButton}" Command="{Binding StartScanCommand}" MinWidth="160">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:Icon Geometry="{StaticResource IcoSearch}" Width="16" Height="16" VerticalAlignment="Center"/>
+                        <TextBlock Text="Start Scan" Margin="9,0,0,0" VerticalAlignment="Center" FontSize="14"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

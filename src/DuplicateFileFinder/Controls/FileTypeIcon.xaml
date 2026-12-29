@@ -1,0 +1,9 @@
+﻿<UserControl x:Class="DuplicateFileFinder.Controls.FileTypeIcon"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root" SnapsToDevicePixels="True" IsHitTestVisible="False">
+    <Border x:Name="Tile" Background="#7A8BA0" CornerRadius="8">
+        <Path x:Name="Glyph" Fill="White" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Width="20" Height="20" Data="{StaticResource IcoFileEarmarkFill}"/>
+    </Border>
+</UserControl>
