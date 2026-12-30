@@ -86,6 +86,22 @@ dotnet publish src\DuplicateFileFinder\DuplicateFileFinder.csproj -c Release -r 
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist\DuplicateFileFinder-win-x64
 ```
 
+## GitHub Releases
+
+Releases are created manually from **Actions → Release → Run workflow** on the repository's default branch. Select `patch` (the default), `minor` or `major`; the workflow increments the `Version` in `src\DuplicateFileFinder\DuplicateFileFinder.csproj`, then builds and runs the smoke tests before publishing a self-contained Windows x64 executable. On success, it pushes the version commit and matching `vX.Y.Z` tag atomically and creates a GitHub Release with generated notes. The release includes only `DuplicateFileFinder-vX.Y.Z-win-x64.exe`; FFmpeg is optional and is not bundled.
+
+The workflow requests `contents: write` for `GITHUB_TOKEN`. In **Settings → Actions → General → Workflow permissions**, the repository or organization must allow the workflow token to write contents. The default branch must also allow this workflow to push a direct commit; branch protections that require a pull request or block Actions writes are not bypassed, so the run will fail instead of publishing. A user who can manually run workflows should start the release from the current default-branch tip.
+
+If the run fails before the atomic push, no release commit or tag is published; review the failed step, resolve the issue, and start a new run from the updated default branch. If the run reports that the branch advanced or a tag already exists, first inspect the branch and tag in the repository rather than retrying against stale state.
+
+If GitHub Release creation fails **after** the commit and tag were pushed, do not rerun the workflow or choose another increment. The failed run's summary records the tag and version commit, and the run uploads the exact executable as a `release-recovery-vX.Y.Z` artifact for 14 days when possible. Download that artifact and, from an authenticated checkout of the repository, finish publishing the same tag with:
+
+```powershell
+gh release create vX.Y.Z .\DuplicateFileFinder-vX.Y.Z-win-x64.exe --title vX.Y.Z --verify-tag --generate-notes
+```
+
+The command requires `gh` authenticated with permission to create releases. If the recovery artifact could not be uploaded, use a clean checkout of the exact existing tag, run the standalone publish command above with `-o` set to a new, empty output folder, and rename the resulting `DuplicateFileFinder.exe` to `DuplicateFileFinder-vX.Y.Z-win-x64.exe` before running the same `gh release create` command. Do not overwrite an existing tag or release.
+
 ## Tests and sample data
 
 `tests\SmokeTests` is a small console harness (no test framework packages) that exercises scanning and removal services, settings compatibility, and the real removal-command flows, including confirmation, refusal, legacy settings and selection handling. Video smoke coverage requires `ffmpeg.exe` on `PATH` and is skipped when it is not found.
