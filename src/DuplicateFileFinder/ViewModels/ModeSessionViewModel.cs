@@ -22,6 +22,7 @@ public sealed class ModeSessionViewModel : ObservableObject
     private readonly FileRemovalService _removalService;
     private readonly IDialogService _dialogs;
     private readonly LocalizationService _localization;
+    private readonly IAppLog _appLog;
     private readonly List<GroupViewModel> _allGroups = new();
     private readonly Progress<ScanProgress> _progress;
 
@@ -56,6 +57,7 @@ public sealed class ModeSessionViewModel : ObservableObject
         VideoScanService videoService,
         FileRemovalService removalService,
         IDialogService dialogs,
+        IAppLog appLog,
         LocalizationService? localization = null)
     {
         Mode = mode;
@@ -65,6 +67,7 @@ public sealed class ModeSessionViewModel : ObservableObject
         _videoService = videoService;
         _removalService = removalService;
         _dialogs = dialogs;
+        _appLog = appLog;
         _localization = localization ?? new LocalizationService();
         _progress = new Progress<ScanProgress>(OnProgress);
 
@@ -501,10 +504,11 @@ public sealed class ModeSessionViewModel : ObservableObject
         ProgressIndeterminate = true;
         ProgressPercent = 0;
         Phase = ScanPhase.Scanning;
+        _appLog.Info("scan.started", "scan", FormattableString.Invariant($"mode={Mode}; folders={specs.Count}"));
 
-        ScanOptions options = _settings.ToScanOptions();
         try
         {
+            ScanOptions options = _settings.ToScanOptions();
             List<GroupData> data = Mode switch
             {
                 ScanMode.DuplicateFiles => await _duplicateService.ScanAsync(specs, options, _progress, token),
@@ -514,21 +518,26 @@ public sealed class ModeSessionViewModel : ObservableObject
 
             token.ThrowIfCancellationRequested();
             LoadResults(data);
+            long fileCount = data.Sum(group => (long)group.Files.Count);
+            _appLog.Info("scan.completed", "scan", FormattableString.Invariant($"mode={Mode}; groups={data.Count}; files={fileCount}"));
             Phase = ScanPhase.Results;
         }
         catch (OperationCanceledException)
         {
             // Return to wherever the user came from; keep previous results if there are any.
+            _appLog.Info("scan.cancelled", "scan", FormattableString.Invariant($"mode={Mode}"));
             Phase = _allGroups.Count > 0 ? ScanPhase.Results : ScanPhase.SelectFolders;
         }
         catch (VideoToolsMissingException ex)
         {
+            _appLog.Error("scan.failed", "scan", ex, FormattableString.Invariant($"mode={Mode}; reason=video_tools_missing"));
             Phase = _allGroups.Count > 0 ? ScanPhase.Results : ScanPhase.SelectFolders;
             _dialogs.ShowMessage(_localization["DialogFfmpegRequiredTitle"], ex.Message,
                 _localization["DialogFfmpegRequiredMessage"], danger: false);
         }
         catch (Exception ex)
         {
+            _appLog.Error("scan.failed", "scan", ex, FormattableString.Invariant($"mode={Mode}"));
             Phase = _allGroups.Count > 0 ? ScanPhase.Results : ScanPhase.SelectFolders;
             _dialogs.ShowMessage(_localization.Format("DialogScanFailedTitle", Title), _localization["DialogUnexpectedScanError"], ex.Message, danger: true);
         }
@@ -806,13 +815,12 @@ public sealed class ModeSessionViewModel : ObservableObject
         RemovalOutcome outcome = await _removalService.RemoveAsync(
             files,
             method,
-            _settings.OverwritePasses,
             (index, total, _) =>
             {
                 SetBusyText(method == RemovalMethod.Permanent ? "BusyDeletingFileProgress" : "BusyMovingFileProgress", index, total);
             });
 
-        ApplyRemovalOutcome(outcome);
+        ApplyRemovalOutcome(outcome, method, files.Count);
 
         if (outcome.RemovedPaths.Count > 0)
         {
@@ -848,8 +856,8 @@ public sealed class ModeSessionViewModel : ObservableObject
             if (!confirmed) return;
 
             SetBusyText("BusyMovingFilesToRecycleBin");
-            RemovalOutcome outcome = await _removalService.RemoveAsync([file], RemovalMethod.RecycleBin, 1);
-            ApplyRemovalOutcome(outcome);
+            RemovalOutcome outcome = await _removalService.RemoveAsync([file], RemovalMethod.RecycleBin);
+            ApplyRemovalOutcome(outcome, RemovalMethod.RecycleBin, 1);
             if (outcome.RemovedPaths.Count > 0)
                 ToastRequested?.Invoke(new LocalizedMessage("ToastMoveFile", [file.Name, Format.Bytes(file.Size, _localization.Culture)]));
             if (outcome.Errors.Count > 0)
@@ -862,7 +870,7 @@ public sealed class ModeSessionViewModel : ObservableObject
         }
     }
 
-    /// <summary>Context menu action: overwrites and permanently deletes a single file after confirmation.</summary>
+    /// <summary>Context menu action: permanently deletes a single file after confirmation.</summary>
     public async Task DeleteFilePermanentlyAsync(FileItem file)
     {
         if (IsRemoving) return;
@@ -887,8 +895,15 @@ public sealed class ModeSessionViewModel : ObservableObject
         }
     }
 
-    private void ApplyRemovalOutcome(RemovalOutcome outcome)
+    private void ApplyRemovalOutcome(RemovalOutcome outcome, RemovalMethod method, int requestedCount)
     {
+        string details = FormattableString.Invariant(
+            $"mode={Mode}; method={method}; requested={requestedCount}; removed={outcome.RemovedPaths.Count}; failed={outcome.Errors.Count}");
+        if (outcome.Errors.Count > 0)
+            _appLog.Error("removal.completed_with_errors", "removal", details: details);
+        else
+            _appLog.Info("removal.completed", "removal", details);
+
         if (outcome.RemovedPaths.Count == 0) return;
         var removed = new HashSet<string>(outcome.RemovedPaths, StringComparer.OrdinalIgnoreCase);
         bool changed = false;

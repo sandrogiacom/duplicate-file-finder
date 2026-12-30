@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -48,7 +49,16 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
-            if (args.Contains("--individual-removal-only", StringComparer.Ordinal))
+            if (args.Contains("--logging-only", StringComparer.Ordinal))
+            {
+                TestRollingFileLog(root);
+            }
+            else if (args.Contains("--logging-integration-only", StringComparer.Ordinal))
+            {
+                TestSettingsLogging(root);
+                TestModeSessionLogging(root);
+            }
+            else if (args.Contains("--individual-removal-only", StringComparer.Ordinal))
             {
                 TestIndividualRemovalConfirmations(root);
             }
@@ -70,6 +80,7 @@ internal static class Program
             }
             else
             {
+                TestRollingFileLog(root);
                 TestHelpAboutLocalization();
                 TestDuplicateScan(root);
                 TestPhotoScan(root);
@@ -79,6 +90,8 @@ internal static class Program
                 TestIndividualRemovalConfirmations(root);
                 TestBatchRemovalConfirmations(root);
                 TestSettings(root);
+                TestSettingsLogging(root);
+                TestModeSessionLogging(root);
             }
         }
         catch (Exception ex)
@@ -108,6 +121,66 @@ internal static class Program
             _failures++;
             Console.WriteLine($"  FAIL  {name}{(detail is null ? "" : " -> " + detail)}");
         }
+    }
+
+    private static void TestRollingFileLog(string root)
+    {
+        Console.WriteLine("Rolling file log");
+
+        string logDirectory = Path.Combine(root, "log-levels");
+        var logger = new RollingFileLog(logDirectory, 512);
+        logger.Info("scan.started", "scan", "mode=duplicates count=2; nota=ação 🧪\nsecond-line");
+        logger.Error("scan.failed", "scan", new InvalidOperationException("PRIVATE_EXCEPTION_MESSAGE"), "mode=photos");
+
+        string logText = File.ReadAllText(logger.CurrentFilePath, Encoding.UTF8);
+        string[] lines = File.ReadAllLines(logger.CurrentFilePath, Encoding.UTF8);
+        Check(lines.Length == 2, "Log entries remain single-line");
+        Check(Regex.IsMatch(lines[0], @"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} [+-]\d{2}:\d{2} INFO "), "Log includes timestamp, offset and INFO level");
+        Check(logText.Contains("event=scan.started operation=scan", StringComparison.Ordinal) && logText.Contains("ação 🧪", StringComparison.Ordinal), "Log records operation and multibyte text");
+        Check(logText.Contains("ERROR event=scan.failed", StringComparison.Ordinal) && logText.Contains("exception=InvalidOperationException hresult=0x", StringComparison.Ordinal), "Error records exception type and HResult");
+        Check(!logText.Contains("PRIVATE_EXCEPTION_MESSAGE", StringComparison.Ordinal), "Error omits raw exception message");
+        Check(new FileInfo(logger.CurrentFilePath).Length <= 512, "Log file remains within its configured byte limit");
+
+        var restartedLogger = new RollingFileLog(logDirectory, 512);
+        restartedLogger.Info("app.resumed", "startup");
+        string restartedText = File.ReadAllText(restartedLogger.CurrentFilePath, Encoding.UTF8);
+        Check(restartedText.Contains("event=scan.started", StringComparison.Ordinal) && restartedText.Contains("event=app.resumed", StringComparison.Ordinal), "Logger resumes the active file after restart");
+
+        string rotationDirectory = Path.Combine(root, "log-rotation");
+        Directory.CreateDirectory(rotationDirectory);
+        string unrelatedPath = Path.Combine(rotationDirectory, "keep.txt");
+        string outOfRangePath = Path.Combine(rotationDirectory, "app.10.log");
+        File.WriteAllText(unrelatedPath, "unrelated sentinel", Encoding.UTF8);
+        File.WriteAllText(outOfRangePath, "out-of-range sentinel", Encoding.UTF8);
+        const int smallLimit = 160;
+        var rotatingLogger = new RollingFileLog(rotationDirectory, smallLimit);
+        for (int sequence = 0; sequence < 12; sequence++)
+            rotatingLogger.Info($"rotate-{sequence:D2}", "synthetic", new string('x', 500));
+
+        Check(new FileInfo(rotatingLogger.CurrentFilePath).Length == smallLimit, "Entry can fill the exact configured byte limit");
+        Check(rotatingLogger.CurrentFilePath == Path.Combine(rotationDirectory, "app.log"), "Active log target remains stable after rotation");
+        Check(File.ReadAllText(rotatingLogger.CurrentFilePath, Encoding.UTF8).Contains("event=rotate-11", StringComparison.Ordinal), "Active file contains the newest entry");
+        Check(File.ReadAllText(Path.Combine(rotationDirectory, "app.1.log"), Encoding.UTF8).Contains("event=rotate-10", StringComparison.Ordinal), "Newest history file contains the previous entry");
+        Check(File.ReadAllText(Path.Combine(rotationDirectory, "app.9.log"), Encoding.UTF8).Contains("event=rotate-02", StringComparison.Ordinal), "Nine historical files retain the expected oldest entry");
+        bool historiesWithinLimit = Enumerable.Range(1, 9).All(index => new FileInfo(Path.Combine(rotationDirectory, $"app.{index}.log")).Length <= smallLimit);
+        Check(historiesWithinLimit, "All historical files stay within the byte limit");
+        Check(!File.ReadAllText(rotatingLogger.CurrentFilePath, Encoding.UTF8).Contains("rotate-01", StringComparison.Ordinal) &&
+              !File.ReadAllText(Path.Combine(rotationDirectory, "app.9.log"), Encoding.UTF8).Contains("rotate-01", StringComparison.Ordinal), "Oldest entries are discarded after ten files");
+        Check(File.ReadAllText(unrelatedPath, Encoding.UTF8) == "unrelated sentinel" && File.ReadAllText(outOfRangePath, Encoding.UTF8) == "out-of-range sentinel", "Rotation preserves unrelated files");
+
+        string concurrentDirectory = Path.Combine(root, "log-concurrent");
+        var concurrentLogger = new RollingFileLog(concurrentDirectory, 100_000);
+        Parallel.For(0, 80, index => concurrentLogger.Info("parallel.write", "synthetic", $"index={index:D2}"));
+        string[] concurrentLines = File.ReadAllLines(concurrentLogger.CurrentFilePath, Encoding.UTF8);
+        Check(concurrentLines.Length == 80, "Concurrent log writes keep every entry");
+        Check(concurrentLines.Select(line => Regex.Match(line, @"index=(\d{2})").Groups[1].Value).Distinct().Count() == 80, "Concurrent log writes are not interleaved or duplicated");
+
+        string unavailablePath = Path.Combine(root, "blocked-log-destination");
+        File.WriteAllText(unavailablePath, "destination sentinel", Encoding.UTF8);
+        var unavailableLogger = new RollingFileLog(unavailablePath, 512);
+        unavailableLogger.Info("write.failed", "synthetic");
+        unavailableLogger.Error("write.failed", "synthetic", new IOException("PRIVATE_IO_MESSAGE"));
+        Check(File.ReadAllText(unavailablePath, Encoding.UTF8) == "destination sentinel", "Unavailable destination does not disrupt the caller or overwrite its file");
     }
 
     private static void TestHelpAboutLocalization()
@@ -458,15 +531,40 @@ internal static class Program
             deniedCalls++;
             return new RecycleAttempt(unchecked((int)0x80070005), RecycleFailureStage.Operation, RecycledItemConfirmed: false);
         });
-        RemovalOutcome deniedOutcome = deniedService.RemoveAsync([FileItem.FromPath(deniedPath)], RemovalMethod.RecycleBin, 1).GetAwaiter().GetResult();
+        RemovalOutcome deniedOutcome = deniedService.RemoveAsync([FileItem.FromPath(deniedPath)], RemovalMethod.RecycleBin).GetAwaiter().GetResult();
         string? deniedMessage = deniedOutcome.Errors.Count == 1 ? deniedOutcome.Errors[0].Message : null;
         Check(deniedMessage is not null
             && deniedMessage.Contains("denied access", StringComparison.OrdinalIgnoreCase)
-            && deniedMessage.Contains("0x80070005", StringComparison.Ordinal), "simulated access denied includes its HRESULT", deniedMessage);
+            && deniedMessage.Contains("0x80070005", StringComparison.Ordinal)
+            && deniedMessage.Contains("Stage: RecycleItem", StringComparison.Ordinal), "simulated access denied includes its HRESULT and failure stage", deniedMessage);
         Check(deniedCalls == 1 && deniedOutcome.RemovedPaths.Count == 0 && deniedOutcome.FreedBytes == 0 && File.Exists(deniedPath),
             "access denied neither retries nor removes the synthetic file");
         Check(deniedMessage is not null && !deniedMessage.Contains(deniedPath, StringComparison.OrdinalIgnoreCase),
             "recycle error omits the complete file path");
+
+        string transferDeniedPath = Path.Combine(dir, $"transfer denied {testId}.png");
+        File.WriteAllBytes(transferDeniedPath, MakeArt(480, 360, ArtScene.Mountains, 1.0));
+        int transferDeniedCalls = 0;
+        var transferDeniedService = new FileRemovalService(_ =>
+        {
+            transferDeniedCalls++;
+            return new RecycleAttempt(unchecked((int)0x80270021), RecycleFailureStage.Operation, RecycledItemConfirmed: false);
+        });
+        RemovalOutcome transferDeniedOutcome = transferDeniedService.RemoveAsync([FileItem.FromPath(transferDeniedPath)], RemovalMethod.RecycleBin).GetAwaiter().GetResult();
+        string? transferDeniedMessage = transferDeniedOutcome.Errors.Count == 1 ? transferDeniedOutcome.Errors[0].Message : null;
+        Check(transferDeniedMessage is not null
+            && transferDeniedMessage.Contains("denied access", StringComparison.OrdinalIgnoreCase)
+            && transferDeniedMessage.Contains("0x80270021", StringComparison.Ordinal)
+            && transferDeniedMessage.Contains("Stage: RecycleItem", StringComparison.Ordinal),
+            "simulated 0x80270021 includes its HRESULT and RecycleItem stage", transferDeniedMessage);
+        Check(transferDeniedCalls == 1
+            && transferDeniedOutcome.RemovedPaths.Count == 0
+            && transferDeniedOutcome.FreedBytes == 0
+            && File.Exists(transferDeniedPath),
+            "simulated 0x80270021 neither retries, counts bytes nor alters the synthetic image");
+        Check(transferDeniedMessage is not null
+            && !transferDeniedMessage.Contains(transferDeniedPath, StringComparison.OrdinalIgnoreCase),
+            "simulated 0x80270021 diagnostic omits the complete file path");
 
         string unavailablePath = Path.Combine(dir, $"no recycle bin {testId}.txt");
         File.WriteAllText(unavailablePath, "synthetic unavailable-destination test file");
@@ -476,7 +574,7 @@ internal static class Program
             unavailableCalls++;
             return new RecycleAttempt(unchecked((int)0x8027003A), RecycleFailureStage.Operation, RecycledItemConfirmed: false);
         });
-        RemovalOutcome unavailableOutcome = unavailableService.RemoveAsync([FileItem.FromPath(unavailablePath)], RemovalMethod.RecycleBin, 1).GetAwaiter().GetResult();
+        RemovalOutcome unavailableOutcome = unavailableService.RemoveAsync([FileItem.FromPath(unavailablePath)], RemovalMethod.RecycleBin).GetAwaiter().GetResult();
         string? unavailableMessage = unavailableOutcome.Errors.Count == 1 ? unavailableOutcome.Errors[0].Message : null;
         Check(unavailableMessage is not null
             && unavailableMessage.Contains("Recycle Bin is unavailable", StringComparison.Ordinal)
@@ -492,7 +590,7 @@ internal static class Program
             cancelledCalls++;
             return new RecycleAttempt(unchecked((int)0x80270000), RecycleFailureStage.Operation, RecycledItemConfirmed: false);
         });
-        RemovalOutcome cancelledOutcome = cancelledService.RemoveAsync([FileItem.FromPath(cancelledPath)], RemovalMethod.RecycleBin, 1).GetAwaiter().GetResult();
+        RemovalOutcome cancelledOutcome = cancelledService.RemoveAsync([FileItem.FromPath(cancelledPath)], RemovalMethod.RecycleBin).GetAwaiter().GetResult();
         string? cancelledMessage = cancelledOutcome.Errors.Count == 1 ? cancelledOutcome.Errors[0].Message : null;
         Check(cancelledMessage is not null
             && cancelledMessage.Contains("cancelled", StringComparison.OrdinalIgnoreCase)
@@ -515,9 +613,12 @@ internal static class Program
         File.WriteAllText(recyclePath, "synthetic file with accents and parentheses");
         File.WriteAllText(secondRecyclePath, "synthetic file with spaces");
         File.WriteAllText(lockedPath, "synthetic file held without delete sharing");
-        string shredPath = Path.Combine(dir, "shred-me.bin");
-        File.WriteAllBytes(shredPath, new byte[300_000]);
-        File.SetAttributes(shredPath, FileAttributes.ReadOnly);
+        string readOnlyPermanentPath = Path.Combine(dir, "permanent-read-only.bin");
+        File.WriteAllBytes(readOnlyPermanentPath, new byte[300_000]);
+        File.SetAttributes(readOnlyPermanentPath, FileAttributes.ReadOnly);
+        string directDeletePath = Path.Combine(dir, $"permanent direct delete {testId}.bin");
+        byte[] directDeleteContent = System.Text.Encoding.UTF8.GetBytes("synthetic content stays readable through an open handle");
+        File.WriteAllBytes(directDeletePath, directDeleteContent);
         string missingPath = Path.Combine(dir, "missing.txt");
 
         var service = new FileRemovalService();
@@ -527,7 +628,7 @@ internal static class Program
         var missingItem = new FileItem { Path = missingPath, Name = "missing.txt" };
         using (new FileStream(lockedPath, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            var recycleOutcome = service.RemoveAsync([recycleItem, lockedItem, missingItem, secondRecycleItem], RemovalMethod.RecycleBin, 1, null).GetAwaiter().GetResult();
+            var recycleOutcome = service.RemoveAsync([recycleItem, lockedItem, missingItem, secondRecycleItem], RemovalMethod.RecycleBin).GetAwaiter().GetResult();
             Check(recycleOutcome.RemovedPaths.Count == 2
                 && recycleOutcome.RemovedPaths.Contains(recyclePath)
                 && recycleOutcome.RemovedPaths.Contains(secondRecyclePath), "batch recycle reports only confirmed successes",
@@ -551,10 +652,76 @@ internal static class Program
         Check(TryRestoreRecycleBinItem(recyclePath), "recycle sends accented parenthesized name to the Recycle Bin");
         Check(TryRestoreRecycleBinItem(secondRecyclePath), "recycle sends spaced name to the Recycle Bin");
 
-        var shredItem = new FileItem { Path = shredPath, Name = "shred-me.bin", Size = 300_000 };
-        var shredOutcome = service.RemoveAsync([shredItem], RemovalMethod.Permanent, 2, null).GetAwaiter().GetResult();
-        Check(shredOutcome.RemovedPaths.Contains(shredPath) && !File.Exists(shredPath), "permanent delete removes read-only files", string.Join("; ", shredOutcome.Errors.Select(e => e.Message)));
-        Check(shredOutcome.FreedBytes == 300_000, "freed bytes are reported");
+        string pngBeforeReadPath = Path.Combine(dir, $"photo before read {testId}.png");
+        string jpegBeforeReadPath = Path.Combine(dir, $"photo before read {testId}.jpg");
+        string pngAfterReadPath = Path.Combine(dir, $"photo after read {testId}.png");
+        string jpegAfterReadPath = Path.Combine(dir, $"photo after read {testId}.jpg");
+        byte[] imagePixels = MakeArt(480, 360, ArtScene.Mountains, 1.0);
+        byte[] jpegPixels = MakeArt(200, 150, ArtScene.Mountains, 1.0);
+        WritePng(pngBeforeReadPath, imagePixels);
+        WriteJpeg(jpegBeforeReadPath, jpegPixels, 85);
+        WritePng(pngAfterReadPath, imagePixels);
+        WriteJpeg(jpegAfterReadPath, jpegPixels, 85);
+        string[] imagePaths = [pngBeforeReadPath, jpegBeforeReadPath, pngAfterReadPath, jpegAfterReadPath];
+        Check(imagePaths.All(File.Exists), "synthetic PNG and JPEG removal targets exist in the isolated test folder");
+
+        foreach (string imagePath in new[] { pngBeforeReadPath, jpegBeforeReadPath })
+        {
+            FileItem image = FileItem.FromPath(imagePath);
+            RemovalOutcome singleImageOutcome = service.RemoveAsync([image], RemovalMethod.RecycleBin).GetAwaiter().GetResult();
+            Check(singleImageOutcome.RemovedPaths.Count == 1
+                && singleImageOutcome.RemovedPaths.Contains(imagePath)
+                && singleImageOutcome.Errors.Count == 0
+                && singleImageOutcome.FreedBytes == image.Size,
+                $"single un-read image recycle confirms {Path.GetExtension(imagePath)} and counts its bytes",
+                string.Join("; ", singleImageOutcome.Errors.Select(e => e.Message)));
+            Check(!File.Exists(imagePath) && TryRestoreRecycleBinItem(imagePath),
+                $"single un-read {Path.GetExtension(imagePath)} image can be restored from the Recycle Bin");
+        }
+
+        ImageFingerprint pngFingerprint = ImageDecoder.ComputeFingerprint(pngAfterReadPath, CancellationToken.None);
+        BitmapSource pngThumbnail = ImageDecoder.LoadThumbnail(pngAfterReadPath, 160);
+        ImageFingerprint jpegFingerprint = ImageDecoder.ComputeFingerprint(jpegAfterReadPath, CancellationToken.None);
+        BitmapSource jpegThumbnail = ImageDecoder.LoadThumbnail(jpegAfterReadPath, 160);
+        Check(pngFingerprint.Width == 480 && pngFingerprint.Height == 360
+            && pngThumbnail.PixelWidth == 160 && pngThumbnail.PixelHeight == 120
+            && jpegFingerprint.Width == 200 && jpegFingerprint.Height == 150
+            && jpegThumbnail.PixelWidth == 160 && jpegThumbnail.PixelHeight == 120,
+            "synthetic PNG and JPEG analysis and thumbnail reads complete before recycle");
+
+        FileItem[] readImageItems = [FileItem.FromPath(pngAfterReadPath), FileItem.FromPath(jpegAfterReadPath)];
+        RemovalOutcome readImagesOutcome = service.RemoveAsync(readImageItems, RemovalMethod.RecycleBin).GetAwaiter().GetResult();
+        Check(readImagesOutcome.RemovedPaths.Count == 2
+            && readImagesOutcome.RemovedPaths.Contains(pngAfterReadPath)
+            && readImagesOutcome.RemovedPaths.Contains(jpegAfterReadPath)
+            && readImagesOutcome.Errors.Count == 0,
+            "batch recycle confirms PNG and JPEG after analysis and thumbnail reads",
+            string.Join("; ", readImagesOutcome.Errors.Select(e => e.Message)));
+        Check(readImagesOutcome.FreedBytes == readImageItems.Sum(item => item.Size),
+            "batch image recycle counts bytes only for confirmed items");
+        Check(!File.Exists(pngAfterReadPath) && TryRestoreRecycleBinItem(pngAfterReadPath)
+            && !File.Exists(jpegAfterReadPath) && TryRestoreRecycleBinItem(jpegAfterReadPath),
+            "PNG and JPEG recycled after reads are restorable");
+
+        var readOnlyPermanentItem = new FileItem { Path = readOnlyPermanentPath, Name = "permanent-read-only.bin", Size = 300_000 };
+        var permanentOutcome = service.RemoveAsync([readOnlyPermanentItem], RemovalMethod.Permanent).GetAwaiter().GetResult();
+        Check(permanentOutcome.RemovedPaths.Contains(readOnlyPermanentPath) && !File.Exists(readOnlyPermanentPath), "permanent delete removes read-only files", string.Join("; ", permanentOutcome.Errors.Select(e => e.Message)));
+        Check(permanentOutcome.FreedBytes == 300_000, "freed bytes are reported");
+
+        var directDeleteItem = FileItem.FromPath(directDeletePath);
+        using (var openHandle = new FileStream(directDeletePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+        {
+            RemovalOutcome directDeleteOutcome = service.RemoveAsync([directDeleteItem], RemovalMethod.Permanent).GetAwaiter().GetResult();
+            openHandle.Position = 0;
+            byte[] contentThroughOpenHandle = new byte[directDeleteContent.Length];
+            int bytesRead = openHandle.Read(contentThroughOpenHandle);
+            Check(directDeleteOutcome.RemovedPaths.Contains(directDeletePath) && directDeleteOutcome.Errors.Count == 0
+                && !File.Exists(directDeletePath), "permanent delete removes a file while a read/delete-shared handle is open",
+                string.Join("; ", directDeleteOutcome.Errors.Select(e => e.Message)));
+            Check(bytesRead == directDeleteContent.Length && contentThroughOpenHandle.SequenceEqual(directDeleteContent),
+                "permanent delete leaves content readable and unchanged through an open handle");
+        }
+        Check(!File.Exists(directDeletePath), "permanently deleted file stays absent after the open handle closes");
     }
 
     private static bool TryRestoreRecycleBinItem(string path)
@@ -654,7 +821,7 @@ internal static class Program
                 File.WriteAllText(declinedPath, "synthetic confirmation test file");
                 var declinedItem = FileItem.FromPath(declinedPath);
                 var declineDialogs = new RecordingDialogService { ConfirmResult = false };
-                var declineSession = CreateModeSession(new AppSettings { ConfirmBeforeCleaning = legacySetting }, declineDialogs);
+                var declineSession = CreateModeSession(root, new AppSettings { ConfirmBeforeCleaning = legacySetting }, declineDialogs);
 
                 InvokeIndividualRemoval(declineSession, declinedItem, method);
 
@@ -668,7 +835,7 @@ internal static class Program
                 File.WriteAllText(acceptedPath, "synthetic confirmation test file");
                 var acceptedItem = FileItem.FromPath(acceptedPath);
                 var acceptDialogs = new RecordingDialogService { ConfirmResult = true };
-                var acceptSession = CreateModeSession(new AppSettings { ConfirmBeforeCleaning = legacySetting }, acceptDialogs);
+                var acceptSession = CreateModeSession(root, new AppSettings { ConfirmBeforeCleaning = legacySetting }, acceptDialogs);
 
                 InvokeIndividualRemoval(acceptSession, acceptedItem, method);
 
@@ -688,7 +855,7 @@ internal static class Program
         var primaryItem = FileItem.FromPath(primaryPath);
         var secondaryItem = FileItem.FromPath(secondaryPath);
         var reentrantDialogs = new RecordingDialogService { ConfirmResult = true };
-        var reentrantSession = CreateModeSession(new AppSettings { ConfirmBeforeCleaning = false }, reentrantDialogs);
+        var reentrantSession = CreateModeSession(root, new AppSettings { ConfirmBeforeCleaning = false }, reentrantDialogs);
         reentrantDialogs.OnConfirm = () => InvokeIndividualRemoval(reentrantSession, secondaryItem, RemovalMethod.Permanent);
 
         InvokeIndividualRemoval(reentrantSession, primaryItem, RemovalMethod.RecycleBin);
@@ -812,7 +979,7 @@ internal static class Program
         new Random(4321).NextBytes(content);
         for (int i = 0; i < 3; i++) File.WriteAllBytes(Path.Combine(dir, $"{Path.GetFileName(root)}-{name}-copy-{i}.txt"), content);
 
-        var session = CreateModeSession(settings, dialogs);
+        var session = CreateModeSession(root, settings, dialogs);
         session.AddFolders([dir]);
         WaitForScanResults(session);
         return session;
@@ -884,8 +1051,9 @@ internal static class Program
                 && request.ConfirmText == "Clean" && !request.Danger;
     }
 
-    private static ModeSessionViewModel CreateModeSession(AppSettings settings, IDialogService dialogs) =>
-        new(ScanMode.DuplicateFiles, settings, new DuplicateScanService(), new PhotoScanService(), new VideoScanService(), new FileRemovalService(), dialogs);
+    private static ModeSessionViewModel CreateModeSession(string root, AppSettings settings, IDialogService dialogs) =>
+        new(ScanMode.DuplicateFiles, settings, new DuplicateScanService(), new PhotoScanService(), new VideoScanService(), new FileRemovalService(), dialogs,
+            new RollingFileLog(Path.Combine(root, "session-logs", Guid.NewGuid().ToString("N"))));
 
     private static void InvokeIndividualRemoval(ModeSessionViewModel session, FileItem file, RemovalMethod method)
     {
@@ -932,17 +1100,74 @@ internal static class Program
         }
     }
 
+    private static void TestSettingsLogging(string root)
+    {
+        Console.WriteLine("Settings logging");
+        Check(!ShellService.TryOpenFile(Path.Combine(root, "missing-active-log.log")), "Opening a missing active log reports failure");
+        Check(typeof(MainViewModel).GetProperty(nameof(MainViewModel.OpenLogFileCommand)) is not null, "Main view model exposes the log-open command");
+
+        var localization = new LocalizationService();
+        bool englishLogLabels = localization["OpenLogFile"] == "Open log file"
+            && localization["ToastOpenLogFileFailed"] == "Could not open the log file.";
+        localization.SetLanguage("pt-BR");
+        bool portugueseLogLabels = localization["OpenLogFile"] == "Abrir arquivo de log"
+            && localization["ToastOpenLogFileFailed"] == "Não foi possível abrir o arquivo de log.";
+        Check(englishLogLabels && portugueseLogLabels, "Log link and failure warning are localized in English and Portuguese");
+
+        string missingSettingsFolder = Path.Combine(root, "settings-not-created");
+        var missingLog = new RollingFileLog(Path.Combine(root, "settings-missing-log"));
+        new SettingsService(missingLog, missingSettingsFolder).Load();
+        Check(!File.Exists(missingLog.CurrentFilePath), "Missing initial settings are not logged as an error");
+
+        string malformedSettingsFolder = Path.Combine(root, "settings-malformed");
+        Directory.CreateDirectory(malformedSettingsFolder);
+        const string privateSettingsMarker = "PRIVATE_SETTINGS_CONTENT_MARKER";
+        File.WriteAllText(Path.Combine(malformedSettingsFolder, "settings.json"), $"{{\"UiLanguage\":\"{privateSettingsMarker}\",", Encoding.UTF8);
+        var loadLog = new RollingFileLog(Path.Combine(root, "settings-load-log"));
+        new SettingsService(loadLog, malformedSettingsFolder).Load();
+        string loadText = File.ReadAllText(loadLog.CurrentFilePath, Encoding.UTF8);
+        Check(loadText.Contains("event=settings.load.failed", StringComparison.Ordinal), "Invalid settings are logged as a read failure");
+        Check(!loadText.Contains(privateSettingsMarker, StringComparison.Ordinal) && !loadText.Contains(malformedSettingsFolder, StringComparison.Ordinal), "Settings read failure omits content and path");
+
+        string blockedSettingsFolder = Path.Combine(root, "settings-save-blocker");
+        File.WriteAllText(blockedSettingsFolder, "synthetic settings destination", Encoding.UTF8);
+        var saveLog = new RollingFileLog(Path.Combine(root, "settings-save-log"));
+        new SettingsService(saveLog, blockedSettingsFolder).Save(new AppSettings());
+        string saveText = File.ReadAllText(saveLog.CurrentFilePath, Encoding.UTF8);
+        Check(saveText.Contains("event=settings.save.failed", StringComparison.Ordinal), "Invalid settings destination is logged as a save failure");
+        Check(File.ReadAllText(blockedSettingsFolder, Encoding.UTF8) == "synthetic settings destination" && !saveText.Contains(blockedSettingsFolder, StringComparison.Ordinal), "Settings save failure preserves the synthetic blocker and omits its path");
+    }
+
     // ------------------------------------------------------------------ settings
     private static void TestSettings(string root)
     {
         Console.WriteLine("Settings");
         Check(new AppSettings().ConfirmBeforeCleaning, "confirmation setting retains its true default");
-        AppSettings legacySettings = JsonSerializer.Deserialize<AppSettings>("{\"ConfirmBeforeCleaning\":false}")
-            ?? throw new InvalidOperationException("Legacy settings JSON did not load.");
-        Check(!legacySettings.ConfirmBeforeCleaning, "legacy false confirmation setting still loads");
-        using JsonDocument serializedLegacySettings = JsonDocument.Parse(JsonSerializer.Serialize(legacySettings));
-        Check(!serializedLegacySettings.RootElement.GetProperty(nameof(AppSettings.ConfirmBeforeCleaning)).GetBoolean(),
-            "legacy confirmation value remains persisted after serialization");
+        string legacySettingsFolder = Path.Combine(root, "legacy-settings");
+        var legacySettingsService = new SettingsService(new RollingFileLog(Path.Combine(root, "legacy-settings-log")), legacySettingsFolder);
+        Directory.CreateDirectory(legacySettingsService.AppDataFolder);
+        File.WriteAllText(legacySettingsService.SettingsPath,
+            "{\"ConfirmBeforeCleaning\":false,\"OverwritePasses\":3,\"Theme\":\"Dark\",\"PreferredRemovalMethod\":\"Permanent\",\"MinimumFileSizeKb\":42,\"IncludeHiddenFiles\":true,\"UiLanguage\":\"pt-BR\"}",
+            Encoding.UTF8);
+        AppSettings legacySettings = legacySettingsService.Load();
+        Check(!legacySettings.ConfirmBeforeCleaning
+            && legacySettings.Theme == AppTheme.Dark
+            && legacySettings.PreferredRemovalMethod == RemovalMethod.Permanent
+            && legacySettings.MinimumFileSizeKb == 42
+            && legacySettings.IncludeHiddenFiles
+            && legacySettings.UiLanguage == "pt-BR",
+            "legacy settings ignore the obsolete overwrite setting and preserve remaining preferences");
+        legacySettingsService.Save(legacySettings);
+        using JsonDocument serializedLegacySettings = JsonDocument.Parse(File.ReadAllText(legacySettingsService.SettingsPath, Encoding.UTF8));
+        JsonElement savedLegacySettings = serializedLegacySettings.RootElement;
+        Check(!savedLegacySettings.TryGetProperty("OverwritePasses", out _)
+            && !savedLegacySettings.GetProperty(nameof(AppSettings.ConfirmBeforeCleaning)).GetBoolean()
+            && savedLegacySettings.GetProperty(nameof(AppSettings.Theme)).GetString() == nameof(AppTheme.Dark)
+            && savedLegacySettings.GetProperty(nameof(AppSettings.PreferredRemovalMethod)).GetString() == nameof(RemovalMethod.Permanent)
+            && savedLegacySettings.GetProperty(nameof(AppSettings.MinimumFileSizeKb)).GetInt32() == 42
+            && savedLegacySettings.GetProperty(nameof(AppSettings.IncludeHiddenFiles)).GetBoolean()
+            && savedLegacySettings.GetProperty(nameof(AppSettings.UiLanguage)).GetString() == "pt-BR",
+            "saving legacy settings preserves other preferences and omits the obsolete overwrite key");
 
         var languageSettings = new AppSettings();
         Check(languageSettings.UiLanguage is null, "UI language has no explicit preference by default");
@@ -993,9 +1218,8 @@ internal static class Program
             && Format.Count(1234, CultureInfo.GetCultureInfo("pt-BR")) == "1.234",
             "display sizes and counts use the selected culture explicitly");
 
-        var settings = new AppSettings { PhotoThreshold = 99, OverwritePasses = 0, MinimumFileSizeKb = -5, Theme = AppTheme.Dark };
+        var settings = new AppSettings { PhotoThreshold = 99, MinimumFileSizeKb = -5, Theme = AppTheme.Dark };
         Check(settings.PhotoThreshold == 20, "photo threshold is clamped");
-        Check(settings.OverwritePasses == 1, "overwrite passes are clamped");
         Check(settings.MinimumFileSizeKb == 0, "minimum size is clamped");
         var options = settings.ToScanOptions();
         Check(options.MinimumDuplicateBytes == 0 && options.PhotoThreshold == 20, "scan options snapshot is built");
@@ -1053,6 +1277,96 @@ internal static class Program
         .Select(match => match.Groups["index"].Value)
         .ToArray();
 
+    private static void TestModeSessionLogging(string root)
+    {
+        Console.WriteLine("Mode session logging");
+        const string privateMarker = "PRIVATE_SYNTHETIC_USER_MARKER";
+        string folder = Path.Combine(root, privateMarker);
+        Directory.CreateDirectory(folder);
+        byte[] content = new byte[8 * 1024];
+        new Random(2244).NextBytes(content);
+        for (int index = 0; index < 3; index++) File.WriteAllBytes(Path.Combine(folder, $"{privateMarker}-copy-{index}.txt"), content);
+
+        var localization = new LocalizationService();
+        var dialogs = new RecordingDialogService { ConfirmResult = true };
+        var log = new RollingFileLog(Path.Combine(root, "session-operation-log"));
+        var removalService = new FileRemovalService(_ => new RecycleAttempt(
+            unchecked((int)0x80070005), RecycleFailureStage.Operation, RecycledItemConfirmed: false), localization);
+        var session = new ModeSessionViewModel(
+            ScanMode.DuplicateFiles,
+            new AppSettings(),
+            new DuplicateScanService(),
+            new PhotoScanService(),
+            new VideoScanService(),
+            removalService,
+            dialogs,
+            log,
+            localization);
+        session.AddFolders([folder]);
+        WaitForScanResults(session);
+
+        string scanText = File.ReadAllText(log.CurrentFilePath, Encoding.UTF8);
+        Check(scanText.Contains("event=scan.started", StringComparison.Ordinal) && scanText.Contains("event=scan.completed", StringComparison.Ordinal), "Session logs scan start and completion");
+        Check(scanText.Contains("mode=DuplicateFiles", StringComparison.Ordinal) && !scanText.Contains(privateMarker, StringComparison.Ordinal), "Session scan logs mode but not synthetic paths or names");
+
+        FileItem selectedFile = session.Groups[0].Files[1];
+        selectedFile.IsSelected = true;
+        Check(ExecuteBatchRemovalAndWait(session), "Synthetic failed batch removal completes without affecting a file");
+        string batchLogText = File.ReadAllText(log.CurrentFilePath, Encoding.UTF8);
+        Check(batchLogText.Contains("event=removal.completed_with_errors", StringComparison.Ordinal)
+              && batchLogText.Contains("requested=1; removed=0; failed=1", StringComparison.Ordinal), "Batch removal logs complete failure totals before early return");
+        Check(File.Exists(selectedFile.Path) && !batchLogText.Contains(privateMarker, StringComparison.Ordinal), "Failed batch removal preserves synthetic file and omits its name and path");
+
+        session.MoveFileToRecycleBinAsync(selectedFile).GetAwaiter().GetResult();
+        string singleLogText = File.ReadAllText(log.CurrentFilePath, Encoding.UTF8);
+        Check(singleLogText.Split("event=removal.completed_with_errors", StringSplitOptions.None).Length - 1 == 2,
+            "Single-file removal flow also logs its failure summary");
+
+        string cancelFolder = Path.Combine(root, "PRIVATE_CANCEL_PATH_MARKER");
+        Directory.CreateDirectory(cancelFolder);
+        var cancelLog = new RollingFileLog(Path.Combine(root, "session-cancel-log"));
+        var cancelSession = new ModeSessionViewModel(
+            ScanMode.DuplicateFiles,
+            new AppSettings(),
+            new DuplicateScanService(),
+            new PhotoScanService(),
+            new VideoScanService(),
+            new FileRemovalService(localization),
+            new RecordingDialogService(),
+            cancelLog,
+            localization);
+        cancelSession.AddFolders([cancelFolder]);
+        bool cancellationStarted = false;
+        var cancellationCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        PropertyChangedEventHandler cancellationHandler = (_, e) =>
+        {
+            if (e.PropertyName != nameof(ModeSessionViewModel.Phase)) return;
+            if (cancelSession.Phase == ScanPhase.Scanning)
+            {
+                cancellationStarted = true;
+                cancelSession.CancelScanCommand.Execute(null);
+            }
+            else if (cancellationStarted && cancelSession.Phase == ScanPhase.SelectFolders)
+            {
+                cancellationCompleted.TrySetResult();
+            }
+        };
+        cancelSession.PropertyChanged += cancellationHandler;
+        try
+        {
+            cancelSession.StartScanCommand.Execute(null);
+            cancellationCompleted.Task.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+        }
+        finally
+        {
+            cancelSession.PropertyChanged -= cancellationHandler;
+        }
+
+        string cancelText = File.ReadAllText(cancelLog.CurrentFilePath, Encoding.UTF8);
+        Check(cancelText.Contains("INFO event=scan.cancelled", StringComparison.Ordinal) && !cancelText.Contains("ERROR event=scan.failed", StringComparison.Ordinal), "Voluntary scan cancellation is logged as INFO");
+        Check(!cancelText.Contains("PRIVATE_CANCEL_PATH_MARKER", StringComparison.Ordinal), "Cancelled scan log omits its synthetic path");
+    }
+
     private static void TestLocalizationWithResults(string root)
     {
         Console.WriteLine("Localization with scan results");
@@ -1071,6 +1385,7 @@ internal static class Program
             new VideoScanService(),
             new FileRemovalService(localization),
             new RecordingDialogService(),
+            new RollingFileLog(Path.Combine(root, "localization-results-log")),
             localization);
         session.AddFolders([dir]);
         WaitForScanResults(session);
@@ -1124,6 +1439,7 @@ internal static class Program
             new VideoScanService(),
             new FileRemovalService(localization),
             dialogs,
+            new RollingFileLog(Path.Combine(root, "localized-confirmations-log")),
             localization);
         session.AddFolders([dir]);
         WaitForScanResults(session);
@@ -1150,7 +1466,8 @@ internal static class Program
         session.DeleteFilePermanentlyAsync(file).GetAwaiter().GetResult();
         Check(dialogs.Confirmations.Count == 3
             && dialogs.Confirmations[2].Title == "Excluir este arquivo permanentemente?"
-            && dialogs.Confirmations[2].Message.Contains("não pode ser desfeito", StringComparison.Ordinal)
+            && dialogs.Confirmations[2].Message.Contains("não pode ser desfeita pelo aplicativo", StringComparison.Ordinal)
+            && dialogs.Confirmations[2].Message.Contains("não garante a eliminação segura dos dados", StringComparison.Ordinal)
             && dialogs.Confirmations[2].ConfirmText == "Excluir permanentemente"
             && dialogs.Confirmations[2].CancelText == "Cancelar"
             && dialogs.Confirmations[2].Danger
@@ -1158,11 +1475,11 @@ internal static class Program
             "Portuguese permanent-delete confirmation retains its irreversible warning, danger flag and cancel behavior");
 
         var deniedService = new FileRemovalService(
-            _ => new RecycleAttempt(unchecked((int)0x80070005), RecycleFailureStage.Source, RecycledItemConfirmed: false),
+            _ => new RecycleAttempt(unchecked((int)0x80070005), RecycleFailureStage.SourceItem, RecycledItemConfirmed: false),
             localization);
-        RemovalOutcome deniedOutcome = deniedService.RemoveAsync([file], RemovalMethod.RecycleBin, 1).GetAwaiter().GetResult();
+        RemovalOutcome deniedOutcome = deniedService.RemoveAsync([file], RemovalMethod.RecycleBin).GetAwaiter().GetResult();
         Check(deniedOutcome.Errors.Count == 1
-            && deniedOutcome.Errors[0].Message == "O Windows negou acesso ao arquivo de origem (erro 0x80070005)."
+            && deniedOutcome.Errors[0].Message == "O Windows negou acesso ao arquivo de origem (erro 0x80070005). Etapa: criação do item de origem do Shell."
             && File.Exists(file.Path),
             "Portuguese removal errors are localized while retaining the technical error code and file");
         localization.SetLanguage("en-US");

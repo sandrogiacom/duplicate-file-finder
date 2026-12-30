@@ -8,14 +8,20 @@ public static class ShellService
 {
     public static void OpenFile(string path)
     {
-        if (!File.Exists(path)) return;
+        _ = TryOpenFile(path);
+    }
+
+    public static bool TryOpenFile(string path)
+    {
+        if (!File.Exists(path)) return false;
         try
         {
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            return Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }) is not null;
         }
         catch
         {
             // No associated application or the file vanished.
+            return false;
         }
     }
 

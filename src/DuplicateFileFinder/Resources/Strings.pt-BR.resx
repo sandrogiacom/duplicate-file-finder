@@ -34,9 +34,6 @@
   <data name="ThemeLightHint" xml:space="preserve"><value>Claro e arejado</value></data>
   <data name="ThemeDarkHint" xml:space="preserve"><value>Mais confortável para os olhos</value></data>
   <data name="ThemeSystemHint" xml:space="preserve"><value>Seguir o Windows</value></data>
-  <data name="OverwriteOnePass" xml:space="preserve"><value>1 passada — rápida (somente zeros)</value></data>
-  <data name="OverwriteTwoPasses" xml:space="preserve"><value>2 passadas — zeros + dados aleatórios</value></data>
-  <data name="OverwriteThreePasses" xml:space="preserve"><value>3 passadas — zeros + 2× dados aleatórios</value></data>
   <data name="FolderAdd" xml:space="preserve"><value>Adicionar</value></data>
   <data name="FolderAdded" xml:space="preserve"><value>Adicionada</value></data>
   <data name="HomeBadge" xml:space="preserve"><value>Busca privada e offline — nada sai do seu PC</value></data>
@@ -52,7 +49,7 @@
   <data name="HomeVideoDescription" xml:space="preserve"><value>Encontre cópias recodificadas, cortadas ou reduzidas do mesmo vídeo comparando quadros-chave extraídos com o FFmpeg.</value></data>
   <data name="HomeOpenVideos" xml:space="preserve"><value>Abrir Vídeos semelhantes</value></data>
   <data name="HomeSafeTitle" xml:space="preserve"><value>Segurança desde o início</value></data>
-  <data name="HomeSafeDescription" xml:space="preserve"><value>A limpeza move os arquivos para a Lixeira, de onde você pode restaurá-los. A exclusão permanente é opcional e sempre pede confirmação.</value></data>
+  <data name="HomeSafeDescription" xml:space="preserve"><value>A limpeza move os arquivos para a Lixeira, de onde podem ser restaurados se ela estiver disponível. A exclusão permanente é opcional e sempre pede confirmação.</value></data>
   <data name="HomeReviewCleaning" xml:space="preserve"><value>Revisar configurações de limpeza</value></data>
   <data name="HomeGettingStarted" xml:space="preserve"><value>Primeiros passos</value></data>
   <data name="HomeGettingStartedDescription" xml:space="preserve"><value>1. Escolha um tipo de busca.  2. Adicione suas pastas.  3. Inicie a busca.  4. Revise os grupos e use Seleção automática para manter a melhor cópia de cada um.</value></data>
@@ -116,11 +113,11 @@
   <data name="ConfirmationAlwaysRequired" xml:space="preserve"><value>A confirmação é sempre obrigatória</value></data>
   <data name="ConfirmationAlwaysHint" xml:space="preserve"><value>Toda remoção individual ou em lote exige confirmação explícita antes do processamento. Ao cancelar, os arquivos, resultados e seleções permanecem inalterados.</value></data>
   <data name="Required" xml:space="preserve"><value>Obrigatória</value></data>
-  <data name="OverwritePassesTitle" xml:space="preserve"><value>Passadas de sobrescrita para exclusão permanente</value></data>
-  <data name="OverwritePassesHint" xml:space="preserve"><value>Antes da exclusão permanente, o conteúdo do arquivo é sobrescrito com zeros. Passadas extras gravam dados aleatórios e demoram mais, mas não garantem a eliminação em todos os dispositivos ou sistemas de arquivos.</value></data>
-  <data name="SafetyNotice" xml:space="preserve"><value>A Lixeira é a opção segura padrão: os arquivos podem ser restaurados pelo Windows. A exclusão permanente é irreversível. Em SSDs e pastas sincronizadas na nuvem, a sobrescrita é uma tentativa, devido ao nivelamento de desgaste, instantâneos e histórico de versões.</value></data>
+  <data name="SafetyNotice" xml:space="preserve"><value>A Lixeira é o padrão e normalmente permite restaurar arquivos pelo Windows. A exclusão permanente remove os arquivos sem sobrescrevê-los; não pode ser desfeita pelo aplicativo e não garante a eliminação segura dos dados, especialmente em SSDs, pastas sincronizadas ou sistemas com versões e journaling.</value></data>
   <data name="SettingsFile" xml:space="preserve"><value>Arquivo de configurações</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Abrir pasta</value></data>
+  <data name="OpenLogFile" xml:space="preserve"><value>Abrir arquivo de log</value></data>
+  <data name="ToastOpenLogFileFailed" xml:space="preserve"><value>Não foi possível abrir o arquivo de log.</value></data>
   <data name="ResetToDefaults" xml:space="preserve"><value>Restaurar padrões</value></data>
   <data name="SelectFfmpegFolderTitle" xml:space="preserve"><value>Selecione a pasta que contém ffmpeg.exe e ffprobe.exe</value></data>
   <data name="HelpTitle" xml:space="preserve"><value>Ajuda</value></data>
@@ -156,7 +153,7 @@
   <data name="CleanRecycleBin" xml:space="preserve"><value>Limpar (Lixeira)</value></data>
   <data name="HelpCleanDescription" xml:space="preserve"><value>Move os arquivos selecionados para a Lixeira do Windows. Se algo for removido por engano, abra a Lixeira e restaure-o. Recomendado para uso diário.</value></data>
   <data name="DeletePermanently" xml:space="preserve"><value>Excluir permanentemente</value></data>
-  <data name="HelpDeleteDescription" xml:space="preserve"><value>Sobrescreve o conteúdo do arquivo com zeros (e passadas aleatórias opcionais) antes de excluí-lo. Isso não pode ser desfeito. A sobrescrita não garante a remoção de todas as cópias em SSDs, pastas sincronizadas na nuvem, sistemas com versões ou journaling e compartilhamentos de rede.</value></data>
+  <data name="HelpDeleteDescription" xml:space="preserve"><value>Exclui os arquivos selecionados diretamente, sem sobrescrever o conteúdo nem usar a Lixeira. A ação não pode ser desfeita pelo aplicativo e não garante a eliminação segura dos dados.</value></data>
   <data name="HelpRemovalMethod" xml:space="preserve"><value>• O seletor segmentado acima do botão de ação escolhe o método para o modo atual; a mesma preferência é usada como padrão sempre que o aplicativo inicia.</value></data>
   <data name="HelpConfirmRemoval" xml:space="preserve"><value>• Toda remoção individual ou em lote pede confirmação antes. Ao cancelar, os arquivos, resultados e seleções permanecem inalterados.</value></data>
   <data name="HelpRemovalFailures" xml:space="preserve"><value>• Arquivos que não podem ser removidos (abertos em outro programa, somente leitura ou compartilhamentos de rede sem Lixeira) são informados em um resumo e permanecem na lista.</value></data>
@@ -218,8 +215,8 @@
   <data name="KeepLabel" xml:space="preserve"><value>MANTER</value></data>
   <data name="MoreActions" xml:space="preserve"><value>Mais ações</value></data>
   <data name="RecycleBin" xml:space="preserve"><value>Lixeira</value></data>
-  <data name="RecycleBinTooltip" xml:space="preserve"><value>Mover os arquivos selecionados para a Lixeira (recuperáveis)</value></data>
-  <data name="DeletePermanentlyTooltip" xml:space="preserve"><value>Sobrescrever os arquivos selecionados e excluí-los permanentemente</value></data>
+  <data name="RecycleBinTooltip" xml:space="preserve"><value>Mover os arquivos selecionados para a Lixeira (recuperáveis quando disponível)</value></data>
+  <data name="DeletePermanentlyTooltip" xml:space="preserve"><value>Excluir os arquivos selecionados diretamente, sem sobrescrever o conteúdo</value></data>
   <data name="PleaseWaitLargeFiles" xml:space="preserve"><value>Aguarde; isso pode levar alguns instantes para arquivos grandes.</value></data>
   <data name="SortGroupHint" xml:space="preserve"><value>Os grupos são expandidos por padrão. Use a seta para recolher um grupo.</value></data>
   <data name="AutoSelect" xml:space="preserve"><value>Seleção automática</value></data>
@@ -353,10 +350,10 @@
   <data name="EmptyFilteredDuplicatesMessage" xml:space="preserve"><value>Escolha outro tipo de arquivo no filtro ou selecione "Todos os arquivos" para ver todos os grupos.</value></data>
   <data name="PrimaryActionClean" xml:space="preserve"><value>Limpar</value></data>
   <data name="PrimaryActionDeletePermanently" xml:space="preserve"><value>Excluir permanentemente</value></data>
-  <data name="PermanentActionTooltip" xml:space="preserve"><value>Excluir permanentemente os arquivos selecionados (sobrescritos no disco; não pode ser desfeito)</value></data>
+  <data name="PermanentActionTooltip" xml:space="preserve"><value>Excluir os arquivos selecionados diretamente, sem sobrescrever; a ação não pode ser desfeita pelo aplicativo</value></data>
   <data name="RecycleActionTooltip" xml:space="preserve"><value>Mover os arquivos selecionados para a Lixeira</value></data>
-  <data name="PermanentRemovalHint" xml:space="preserve"><value>A exclusão permanente sobrescreve os arquivos no disco e não pode ser desfeita.</value></data>
-  <data name="RecycleRemovalHint" xml:space="preserve"><value>Os arquivos limpos vão para a Lixeira e podem ser restaurados, se necessário.</value></data>
+  <data name="PermanentRemovalHint" xml:space="preserve"><value>A exclusão permanente remove os arquivos diretamente, sem sobrescrevê-los; a ação não pode ser desfeita pelo aplicativo.</value></data>
+  <data name="RecycleRemovalHint" xml:space="preserve"><value>Os arquivos limpos vão para a Lixeira e podem ser restaurados se ela estiver disponível.</value></data>
   <data name="BusyConfirmingRemoval" xml:space="preserve"><value>Confirmando remoção...</value></data>
   <data name="BusyDeletingSelectedFiles" xml:space="preserve"><value>Excluindo arquivos selecionados...</value></data>
   <data name="BusyMovingFilesToRecycleBin" xml:space="preserve"><value>Movendo arquivos selecionados para a Lixeira...</value></data>
@@ -369,7 +366,7 @@
   <data name="DialogScanFailedTitle" xml:space="preserve"><value>Não foi possível concluir a busca de {0}</value></data>
   <data name="DialogUnexpectedScanError" xml:space="preserve"><value>Ocorreu um erro inesperado durante a busca.</value></data>
   <data name="DialogDeleteSelectedTitle" xml:space="preserve"><value>Excluir permanentemente os arquivos selecionados?</value></data>
-  <data name="DialogDeleteSelectedMessage" xml:space="preserve"><value>Os arquivos selecionados serão sobrescritos no disco e depois excluídos. Isso não pode ser desfeito.</value></data>
+  <data name="DialogDeleteSelectedMessage" xml:space="preserve"><value>Os arquivos selecionados serão excluídos diretamente, sem sobrescrever o conteúdo. A ação não pode ser desfeita pelo aplicativo e não garante a eliminação segura dos dados.</value></data>
   <data name="DialogCleanSelectedTitle" xml:space="preserve"><value>Limpar os arquivos selecionados?</value></data>
   <data name="DialogCleanSelectedMessage" xml:space="preserve"><value>Os arquivos selecionados serão movidos para a Lixeira. Você poderá restaurá-los se mudar de ideia.</value></data>
   <data name="DialogFilesCount" xml:space="preserve"><value>Arquivos: {0:N0}</value></data>
@@ -382,7 +379,7 @@
   <data name="DialogMoveFileMessage" xml:space="preserve"><value>"{0}" será movido para a Lixeira. Você poderá restaurá-lo se mudar de ideia.</value></data>
   <data name="DialogSize" xml:space="preserve"><value>Tamanho: {0}</value></data>
   <data name="DialogDeleteFileTitle" xml:space="preserve"><value>Excluir este arquivo permanentemente?</value></data>
-  <data name="DialogDeleteFileMessage" xml:space="preserve"><value>"{0}" será sobrescrito no disco e depois excluído. Isso não pode ser desfeito.</value></data>
+  <data name="DialogDeleteFileMessage" xml:space="preserve"><value>"{0}" será excluído diretamente, sem sobrescrever o conteúdo. A ação não pode ser desfeita pelo aplicativo e não garante a eliminação segura dos dados.</value></data>
   <data name="ToastRemovedFiles" xml:space="preserve"><value>{0}: {1:N0} arquivos ({2})</value></data>
   <data name="ToastDeleteAction" xml:space="preserve"><value>Excluídos</value></data>
   <data name="ToastRecycleAction" xml:space="preserve"><value>Movidos para a Lixeira</value></data>
@@ -403,6 +400,13 @@
   <data name="RemovalFileTooDeep" xml:space="preserve"><value>O item está muito profundo na hierarquia de pastas para a Lixeira (erro 0x{0}).</value></data>
   <data name="RemovalRecycleConfirmationFailed" xml:space="preserve"><value>O Windows não confirmou a movimentação do arquivo para a Lixeira (erro 0x{0}).</value></data>
   <data name="RemovalRecycleFailed" xml:space="preserve"><value>O Windows não conseguiu mover o arquivo para a Lixeira (erro 0x{0}).</value></data>
+  <data name="RemovalFailureStage" xml:space="preserve"><value>Etapa: {0}.</value></data>
+  <data name="RemovalStageSourceItem" xml:space="preserve"><value>criação do item de origem do Shell</value></data>
+  <data name="RemovalStageSourceFolder" xml:space="preserve"><value>resolução da pasta pai da origem</value></data>
+  <data name="RemovalStageTransferSource" xml:space="preserve"><value>vínculo do manipulador de transferência</value></data>
+  <data name="RemovalStageRecycleBin" xml:space="preserve"><value>localização da Lixeira</value></data>
+  <data name="RemovalStageOperation" xml:space="preserve"><value>RecycleItem</value></data>
+  <data name="RemovalStageConfirmation" xml:space="preserve"><value>confirmação da Lixeira</value></data>
   <data name="ProgressStagePreparingScan" xml:space="preserve"><value>Preparando a busca</value></data>
   <data name="SelectedSizeLabel" xml:space="preserve"><value>Selecionado: {0}</value></data>
   <data name="GroupDuplicateSummary" xml:space="preserve"><value>{0:N0} arquivos / {1}</value></data>

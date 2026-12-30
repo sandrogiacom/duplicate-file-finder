@@ -10,7 +10,6 @@ public sealed class AppSettings : ViewModels.ObservableObject
     private bool _includeHiddenFiles;
     private RemovalMethod _preferredRemovalMethod = RemovalMethod.RecycleBin;
     private bool _confirmBeforeCleaning = true;
-    private int _overwritePasses = 1;
     private DuplicateMatchMode _duplicateMatchMode = DuplicateMatchMode.SameContent;
     private int _photoThreshold = ComparisonPresets.SlightlyThreshold;
     private int _photoColorTolerance = 24;
@@ -68,13 +67,6 @@ public sealed class AppSettings : ViewModels.ObservableObject
     {
         get => _confirmBeforeCleaning;
         set => SetProperty(ref _confirmBeforeCleaning, value);
-    }
-
-    /// <summary>Number of overwrite passes used for permanent (shredded) deletion.</summary>
-    public int OverwritePasses
-    {
-        get => _overwritePasses;
-        set => SetProperty(ref _overwritePasses, Math.Clamp(value, 1, 3));
     }
 
     /// <summary>How Duplicate Files decides that two files belong together.</summary>
@@ -296,7 +288,6 @@ public sealed class AppSettings : ViewModels.ObservableObject
         IncludeHiddenFiles = false;
         PreferredRemovalMethod = RemovalMethod.RecycleBin;
         ConfirmBeforeCleaning = true;
-        OverwritePasses = 1;
         DuplicateMatchMode = DuplicateMatchMode.SameContent;
         PhotoExactOnly = false;
         PhotoThreshold = ComparisonPresets.SlightlyThreshold;

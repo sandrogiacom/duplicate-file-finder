@@ -429,22 +429,6 @@
                             <TextBlock Grid.Column="1" Text="{Binding [Required], Source={StaticResource Localization}}" Style="{StaticResource ValueText}" VerticalAlignment="Center"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource Divider}" Margin="0,15,0,13"/>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,18,0">
-                                <TextBlock Text="{Binding [OverwritePassesTitle], Source={StaticResource Localization}}" Style="{StaticResource OptionTitle}"/>
-                                <TextBlock Text="{Binding [OverwritePassesHint], Source={StaticResource Localization}}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <ComboBox Grid.Column="1" Style="{StaticResource AppComboBox}" Width="290" VerticalAlignment="Center"
-                                      ItemsSource="{Binding OverwritePassOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                      SelectedValue="{Binding Settings.OverwritePasses}"/>
-                        </Grid>
-
                         <Border Margin="0,15,0,0" Padding="13,11" CornerRadius="10" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -474,6 +458,12 @@
                             <StackPanel Orientation="Horizontal">
                                 <controls:Icon Geometry="{StaticResource IcoFolder2Open}" Width="14" Height="14" VerticalAlignment="Center"/>
                                 <TextBlock Text="{Binding [OpenFolder], Source={StaticResource Localization}}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding OpenLogFileCommand}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Geometry="{StaticResource IcoFileEarmarkTextFill}" Width="14" Height="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding [OpenLogFile], Source={StaticResource Localization}}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource SecondaryButton}" Command="{Binding ResetSettingsCommand}">

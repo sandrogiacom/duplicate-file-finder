@@ -17,6 +17,7 @@ namespace DuplicateFileFinder.ViewModels;
 public sealed class MainViewModel : ObservableObject
 {
     private readonly SettingsService _settingsService;
+    private readonly IAppLog _appLog;
     private readonly DuplicateScanService _duplicateService = new();
     private readonly PhotoScanService _photoService = new();
     private readonly VideoScanService _videoService = new();
@@ -35,7 +36,9 @@ public sealed class MainViewModel : ObservableObject
     public MainViewModel(IDialogService dialogs)
     {
         _dialogs = dialogs;
-        _settingsService = new SettingsService();
+        _appLog = new RollingFileLog(Path.Combine(SettingsService.ResolveAppDataFolder(), "Logs"));
+        _appLog.Info("application.started", "startup");
+        _settingsService = new SettingsService(_appLog);
         _settings = _settingsService.Load();
         _localization = App.Localization;
         _localization.SetLanguage(LocalizationService.ResolveLanguage(_settings.UiLanguage, CultureInfo.CurrentUICulture.Name));
@@ -47,12 +50,6 @@ public sealed class MainViewModel : ObservableObject
             new(AppTheme.Light, _localization["ThemeLight"]),
             new(AppTheme.Dark, _localization["ThemeDark"]),
             new(AppTheme.System, _localization["ThemeSystem"])
-        ];
-        OverwritePassOptions =
-        [
-            new(_localization["OverwriteOnePass"], 1),
-            new(_localization["OverwriteTwoPasses"], 2),
-            new(_localization["OverwriteThreePasses"], 3)
         ];
         UiLanguageOptions =
         [
@@ -89,6 +86,11 @@ public sealed class MainViewModel : ObservableObject
         });
         ResetSettingsCommand = new RelayCommand(ResetSettings);
         OpenSettingsFolderCommand = new RelayCommand(() => ShellService.OpenFolder(Path.GetDirectoryName(_settingsService.SettingsPath) ?? string.Empty));
+        OpenLogFileCommand = new RelayCommand(() =>
+        {
+            if (!ShellService.TryOpenFile(_appLog.CurrentFilePath))
+                ShowToast(new LocalizedMessage("ToastOpenLogFileFailed", []));
+        });
         SetPhotoLevelCommand = new RelayCommand(p =>
         {
             if (ComparisonPresets.TryParseLevel(p, out ComparisonLevel level)) _settings.PhotoMatchLevel = level;
@@ -158,7 +160,6 @@ public sealed class MainViewModel : ObservableObject
     public string VideoComparisonSummary => ComparisonPresets.DescribeVideo(_settings.VideoMatchLevel, _settings.VideoThreshold, _settings.VideoDurationToleranceSeconds, _settings.VideoColorTolerance, _localization);
 
     public ObservableCollection<ThemeOption> ThemeOptions { get; }
-    public ObservableCollection<OptionItem> OverwritePassOptions { get; }
     public ObservableCollection<OptionItem> UiLanguageOptions { get; }
 
     public void SetUiLanguage(string languageCode)
@@ -223,9 +224,6 @@ public sealed class MainViewModel : ObservableObject
         ThemeOptions[0].SetLabel(_localization["ThemeLight"]);
         ThemeOptions[1].SetLabel(_localization["ThemeDark"]);
         ThemeOptions[2].SetLabel(_localization["ThemeSystem"]);
-        OverwritePassOptions[0].SetLabel(_localization["OverwriteOnePass"]);
-        OverwritePassOptions[1].SetLabel(_localization["OverwriteTwoPasses"]);
-        OverwritePassOptions[2].SetLabel(_localization["OverwriteThreePasses"]);
         UiLanguageOptions[0].SetLabel(_localization["LanguagePortugueseBrazil"]);
         UiLanguageOptions[1].SetLabel(_localization["LanguageEnglishUnitedStates"]);
         OnPropertyChanged(nameof(VersionLabel));
@@ -287,7 +285,7 @@ public sealed class MainViewModel : ObservableObject
     // ------------------------------------------------------------------ session factory
     private ModeSessionViewModel CreateSession(ScanMode mode)
     {
-        var session = new ModeSessionViewModel(mode, _settings, _duplicateService, _photoService, _videoService, _removalService, _dialogs, _localization);
+        var session = new ModeSessionViewModel(mode, _settings, _duplicateService, _photoService, _videoService, _removalService, _dialogs, _appLog, _localization);
         session.ToastRequested += ShowToast;
         _sessions[mode] = session;
         return session;
@@ -300,6 +298,7 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand SetThemeCommand { get; }
     public RelayCommand ResetSettingsCommand { get; }
     public RelayCommand OpenSettingsFolderCommand { get; }
+    public RelayCommand OpenLogFileCommand { get; }
     public RelayCommand SetPhotoLevelCommand { get; }
     public RelayCommand SetVideoLevelCommand { get; }
     public RelayCommand SetDuplicateMatchModeCommand { get; }

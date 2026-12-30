@@ -41,8 +41,8 @@ Everything runs locally on your PC. The app never uploads file names or contents
 
 ### Selection and cleaning
 - Footer of every results view: a **Recycle Bin / Delete Permanently** segmented switch and the action button (its color and label follow the chosen method).
-- **Clean** moves the selected files to the Windows Recycle Bin, so they can be restored.
-- **Delete Permanently** overwrites the file content with zeros (1 pass), or zeros plus 1–2 passes of random data (2–3 passes, configured in Settings), then deletes the file. **This cannot be undone.**
+- **Clean** moves the selected files to the Windows Recycle Bin, where they can be restored when supported.
+- **Delete Permanently** deletes selected files directly, without overwriting their contents or sending them to the Recycle Bin. **This cannot be undone by the app and does not guarantee secure data erasure.**
 - Every individual and batch removal requires explicit confirmation, regardless of the removal method or saved settings. Individual dialogs identify the file and size; batch dialogs show the selected count and total size. Canceling leaves files, results and selection unchanged; failures are summarised and the files stay in the list.
 - After a removal, groups with fewer than two remaining files disappear automatically and the statistics are updated.
 
@@ -52,7 +52,7 @@ Everything runs locally on your PC. The app never uploads file names or contents
 - **Scanning**: minimum file size for duplicates (KB), include hidden and system files.
 - **Similar Photos**: match level cards (Slightly Similar / Somewhat Similar / Very Similar / Identical) with a summary of the active level, plus fine-tuning sliders for similarity threshold (0–20, default 12, lower is stricter) and color tolerance (0–96, default 24, 0 disables the color check). The sliders are disabled while *Identical* is selected.
 - **Similar Videos**: match level cards (Slightly Similar ±5 s / Somewhat Similar ±2 s / Very Similar ±1 s / Identical) that set the frame threshold and duration tolerance together, plus fine-tuning sliders for similarity threshold (0–20, default 8), duration tolerance (0–15 s, default 2 s; 0 requires the same length) and color tolerance (0–96, default 24), and the FFmpeg folder with a live status line.
-- **Cleaning & Safety**: confirmation is always required; choose 1–3 overwrite passes for permanent delete.
+- **Cleaning & Safety**: confirmation is always required; permanent delete removes files directly without overwriting their contents.
 - **Open Folder** (settings folder) and **Reset to Defaults** (with confirmation).
 - Changes are saved automatically to `%LocalAppData%\DuplicateFileFinder\settings.json`.
 
@@ -137,7 +137,7 @@ Long scans show the current stage and file and can be cancelled at any time with
 
 ## Notes and limitations
 
-- **Permanent delete** overwrites file data before deleting the file. On SSDs, cloud-synced folders (OneDrive, Dropbox…), versioned or journaling file systems and network shares, overwriting cannot guarantee that every block or previous version is gone — use encryption for data that must be unrecoverable. The Recycle Bin is unavailable on some network or removable drives; files that Windows refuses to recycle are reported after the operation and stay in the list (choose Delete Permanently to remove them instead).
+- **Permanent delete** deletes the selected file directly without overwriting it or sending it to the Recycle Bin. It cannot be undone by the app and is not secure erasure: SSD wear leveling, cloud sync, version history, journaling file systems and network shares may retain data or copies. Keep backups of files you may need; encrypt data before storing it if it must remain unrecoverable. The Recycle Bin is unavailable on some network or removable drives; files that Windows refuses to recycle are reported after the operation and stay in the list (choose Delete Permanently to remove them instead).
 - Files that are open/locked, read-only, or in folders you cannot modify are reported after the operation and remain in the list.
 - Similar Photos compares what the image looks like; very heavy crops or rotations may not be grouped. Pick a stricter match level (or lower the threshold and color tolerance in Settings) if groups are too loose, or a looser level if real copies are missed. *Identical* (for photos and videos) requires the complete file to be byte-for-byte equal, so a re-saved copy with different metadata is not grouped.
 - Similar Videos needs audio-less or audio-bearing videos alike — only video frames are sampled; two unrelated videos with identical static title cards and lengths inside the tolerance may be considered similar. Use *Very Similar* or *Identical*, or lower the duration tolerance, to make video matching stricter.

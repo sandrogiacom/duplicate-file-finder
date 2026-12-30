@@ -14,6 +14,6 @@ Similar Videos runs `ffmpeg.exe` and `ffprobe.exe` from the configured folder or
 
 ## File removal and data recovery
 
-Review selected files before removal. The confirmation dialog can be disabled in Settings. Moving files to the Windows Recycle Bin is recoverable when supported, but the Recycle Bin is unavailable on some network or removable drives.
+Review selected files before removal. The app requires explicit confirmation for every individual and batch removal, regardless of saved settings; canceling leaves the files, results and selection unchanged. Moving files to the Windows Recycle Bin is recoverable when supported, but the Recycle Bin is unavailable on some network or removable drives.
 
-Permanent deletion overwrites file contents with the configured number of passes and then deletes the file. This cannot be undone, and overwriting cannot guarantee that every block or previous version is erased on SSDs, cloud-synced folders, versioned or journaling file systems, or network shares. Keep backups of files you may need; use encryption for data that must be unrecoverable.
+Permanent deletion removes the file directly without overwriting its contents or sending it to the Recycle Bin. This cannot be undone by the app and does not guarantee secure erasure: SSD wear leveling, cloud-synced folders, version history, journaling file systems and network shares may retain data or copies. Keep backups of files you may need; use encryption for data that must be unrecoverable.

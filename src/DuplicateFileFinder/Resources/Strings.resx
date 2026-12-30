@@ -34,9 +34,6 @@
   <data name="ThemeLightHint" xml:space="preserve"><value>Bright and clean</value></data>
   <data name="ThemeDarkHint" xml:space="preserve"><value>Easy on the eyes</value></data>
   <data name="ThemeSystemHint" xml:space="preserve"><value>Match Windows</value></data>
-  <data name="OverwriteOnePass" xml:space="preserve"><value>1 pass — fast (zeros only)</value></data>
-  <data name="OverwriteTwoPasses" xml:space="preserve"><value>2 passes — zeros + random data</value></data>
-  <data name="OverwriteThreePasses" xml:space="preserve"><value>3 passes — zeros + 2× random data</value></data>
   <data name="FolderAdd" xml:space="preserve"><value>Add</value></data>
   <data name="FolderAdded" xml:space="preserve"><value>Added</value></data>
   <data name="HomeBadge" xml:space="preserve"><value>Private, offline scanning — nothing leaves your PC</value></data>
@@ -52,7 +49,7 @@
   <data name="HomeVideoDescription" xml:space="preserve"><value>Spot re-encoded, trimmed or downscaled copies of the same video by comparing key frames extracted with FFmpeg.</value></data>
   <data name="HomeOpenVideos" xml:space="preserve"><value>Open Similar Videos</value></data>
   <data name="HomeSafeTitle" xml:space="preserve"><value>Safe by design</value></data>
-  <data name="HomeSafeDescription" xml:space="preserve"><value>Cleaning moves files to the Recycle Bin, so you can always restore them. Permanent delete is optional and asks for confirmation first.</value></data>
+  <data name="HomeSafeDescription" xml:space="preserve"><value>Cleaning moves files to the Recycle Bin, where they can be restored when supported. Permanent delete is optional and asks for confirmation first.</value></data>
   <data name="HomeReviewCleaning" xml:space="preserve"><value>Review cleaning settings</value></data>
   <data name="HomeGettingStarted" xml:space="preserve"><value>Getting started</value></data>
   <data name="HomeGettingStartedDescription" xml:space="preserve"><value>1. Pick a scan mode.  2. Add your folders.  3. Start the scan.  4. Review the groups and use Auto Select to keep the best copy of each one.</value></data>
@@ -116,11 +113,11 @@
   <data name="ConfirmationAlwaysRequired" xml:space="preserve"><value>Confirmation is always required</value></data>
   <data name="ConfirmationAlwaysHint" xml:space="preserve"><value>Every individual or batch removal asks for explicit confirmation before files are processed. Canceling leaves files, results and selection unchanged.</value></data>
   <data name="Required" xml:space="preserve"><value>Required</value></data>
-  <data name="OverwritePassesTitle" xml:space="preserve"><value>Overwrite passes for permanent delete</value></data>
-  <data name="OverwritePassesHint" xml:space="preserve"><value>Before a file is permanently deleted, its content is overwritten with zeros. Extra passes write random data and take longer, but cannot guarantee erasure on every storage device or file system.</value></data>
-  <data name="SafetyNotice" xml:space="preserve"><value>Recycle Bin is the safe default: files can be restored from Windows. Permanent delete is irreversible. On SSDs and cloud-synced folders the overwrite is best-effort, because of wear leveling, snapshots and version history.</value></data>
+  <data name="SafetyNotice" xml:space="preserve"><value>Recycle Bin is the default and usually lets Windows restore files. Permanent delete removes files without overwriting; it cannot be undone by the app and does not guarantee secure erasure, especially on SSDs, cloud-synced folders or versioned and journaling file systems.</value></data>
   <data name="SettingsFile" xml:space="preserve"><value>Settings file</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Open Folder</value></data>
+  <data name="OpenLogFile" xml:space="preserve"><value>Open log file</value></data>
+  <data name="ToastOpenLogFileFailed" xml:space="preserve"><value>Could not open the log file.</value></data>
   <data name="ResetToDefaults" xml:space="preserve"><value>Reset to Defaults</value></data>
   <data name="SelectFfmpegFolderTitle" xml:space="preserve"><value>Select the folder that contains ffmpeg.exe and ffprobe.exe</value></data>
   <data name="HelpTitle" xml:space="preserve"><value>Help</value></data>
@@ -156,7 +153,7 @@
   <data name="CleanRecycleBin" xml:space="preserve"><value>Clean (Recycle Bin)</value></data>
   <data name="HelpCleanDescription" xml:space="preserve"><value>Moves the selected files to the Windows Recycle Bin. If something was removed by mistake, open the Recycle Bin and restore it. Recommended for everyday use.</value></data>
   <data name="DeletePermanently" xml:space="preserve"><value>Delete Permanently</value></data>
-  <data name="HelpDeleteDescription" xml:space="preserve"><value>Overwrites the file content with zeros (plus optional random passes) before deleting it. This cannot be undone. Overwriting cannot guarantee removal of every copy on SSDs, cloud-synced folders, versioned or journaling file systems, or network shares.</value></data>
+  <data name="HelpDeleteDescription" xml:space="preserve"><value>Deletes the selected files directly, without overwriting their contents or using the Recycle Bin. This cannot be undone by the app and does not guarantee secure data erasure.</value></data>
   <data name="HelpRemovalMethod" xml:space="preserve"><value>• The segmented switch above the action button chooses the method for the current mode, and the same preference is used as the default every time the app starts.</value></data>
   <data name="HelpConfirmRemoval" xml:space="preserve"><value>• Every individual and batch removal shows a confirmation first. Canceling leaves files, results and selection unchanged.</value></data>
   <data name="HelpRemovalFailures" xml:space="preserve"><value>• Files that cannot be removed (open in another program, read-only media, network shares without a Recycle Bin) are reported in a summary and stay in the list.</value></data>
@@ -218,8 +215,8 @@
   <data name="KeepLabel" xml:space="preserve"><value>KEEP</value></data>
   <data name="MoreActions" xml:space="preserve"><value>More actions</value></data>
   <data name="RecycleBin" xml:space="preserve"><value>Recycle Bin</value></data>
-  <data name="RecycleBinTooltip" xml:space="preserve"><value>Move selected files to the Recycle Bin (recoverable)</value></data>
-  <data name="DeletePermanentlyTooltip" xml:space="preserve"><value>Overwrite the selected files and delete them permanently</value></data>
+  <data name="RecycleBinTooltip" xml:space="preserve"><value>Move selected files to the Recycle Bin (recoverable when supported)</value></data>
+  <data name="DeletePermanentlyTooltip" xml:space="preserve"><value>Delete the selected files directly without overwriting their contents</value></data>
   <data name="PleaseWaitLargeFiles" xml:space="preserve"><value>Please wait, this may take a moment for large files.</value></data>
   <data name="SortGroupHint" xml:space="preserve"><value>Groups are expanded by default. Use the chevron to collapse one.</value></data>
   <data name="AutoSelect" xml:space="preserve"><value>Auto Select</value></data>
@@ -353,10 +350,10 @@
   <data name="EmptyFilteredDuplicatesMessage" xml:space="preserve"><value>Choose another file type under Filter, or select "All Files" to see every group.</value></data>
   <data name="PrimaryActionClean" xml:space="preserve"><value>Clean</value></data>
   <data name="PrimaryActionDeletePermanently" xml:space="preserve"><value>Delete Permanently</value></data>
-  <data name="PermanentActionTooltip" xml:space="preserve"><value>Permanently delete the selected files (overwritten on disk, cannot be undone)</value></data>
+  <data name="PermanentActionTooltip" xml:space="preserve"><value>Delete the selected files directly without overwriting; this cannot be undone by the app</value></data>
   <data name="RecycleActionTooltip" xml:space="preserve"><value>Move the selected files to the Recycle Bin</value></data>
-  <data name="PermanentRemovalHint" xml:space="preserve"><value>Permanent delete overwrites the files on disk and cannot be undone.</value></data>
-  <data name="RecycleRemovalHint" xml:space="preserve"><value>Cleaned files go to the Recycle Bin and can be restored if needed.</value></data>
+  <data name="PermanentRemovalHint" xml:space="preserve"><value>Permanent delete removes files directly without overwriting; it cannot be undone by the app.</value></data>
+  <data name="RecycleRemovalHint" xml:space="preserve"><value>Cleaned files go to the Recycle Bin and can be restored when supported.</value></data>
   <data name="BusyConfirmingRemoval" xml:space="preserve"><value>Confirming removal...</value></data>
   <data name="BusyDeletingSelectedFiles" xml:space="preserve"><value>Deleting selected files...</value></data>
   <data name="BusyMovingFilesToRecycleBin" xml:space="preserve"><value>Moving selected files to the Recycle Bin...</value></data>
@@ -369,7 +366,7 @@
   <data name="DialogScanFailedTitle" xml:space="preserve"><value>Could not complete the {0} scan</value></data>
   <data name="DialogUnexpectedScanError" xml:space="preserve"><value>An unexpected error occurred while scanning.</value></data>
   <data name="DialogDeleteSelectedTitle" xml:space="preserve"><value>Delete selected files permanently?</value></data>
-  <data name="DialogDeleteSelectedMessage" xml:space="preserve"><value>The selected files will be overwritten on disk and then deleted. This cannot be undone.</value></data>
+  <data name="DialogDeleteSelectedMessage" xml:space="preserve"><value>The selected files will be deleted directly without overwriting their contents. This cannot be undone by the app and does not guarantee secure data erasure.</value></data>
   <data name="DialogCleanSelectedTitle" xml:space="preserve"><value>Clean selected files?</value></data>
   <data name="DialogCleanSelectedMessage" xml:space="preserve"><value>The selected files will be moved to the Recycle Bin. You can restore them from there if you change your mind.</value></data>
   <data name="DialogFilesCount" xml:space="preserve"><value>Files: {0:N0}</value></data>
@@ -382,7 +379,7 @@
   <data name="DialogMoveFileMessage" xml:space="preserve"><value>"{0}" will be moved to the Recycle Bin. You can restore it from there if you change your mind.</value></data>
   <data name="DialogSize" xml:space="preserve"><value>Size: {0}</value></data>
   <data name="DialogDeleteFileTitle" xml:space="preserve"><value>Delete this file permanently?</value></data>
-  <data name="DialogDeleteFileMessage" xml:space="preserve"><value>"{0}" will be overwritten on disk and then deleted. This cannot be undone.</value></data>
+  <data name="DialogDeleteFileMessage" xml:space="preserve"><value>"{0}" will be deleted directly without overwriting its contents. This cannot be undone by the app and does not guarantee secure data erasure.</value></data>
   <data name="ToastRemovedFiles" xml:space="preserve"><value>{0}: {1:N0} files ({2})</value></data>
   <data name="ToastDeleteAction" xml:space="preserve"><value>Deleted</value></data>
   <data name="ToastRecycleAction" xml:space="preserve"><value>Moved to the Recycle Bin</value></data>
@@ -403,6 +400,13 @@
   <data name="RemovalFileTooDeep" xml:space="preserve"><value>The item is too deep in the folder hierarchy for the Recycle Bin (error 0x{0}).</value></data>
   <data name="RemovalRecycleConfirmationFailed" xml:space="preserve"><value>Windows did not confirm moving the file to the Recycle Bin (error 0x{0}).</value></data>
   <data name="RemovalRecycleFailed" xml:space="preserve"><value>Windows could not move the file to the Recycle Bin (error 0x{0}).</value></data>
+  <data name="RemovalFailureStage" xml:space="preserve"><value>Stage: {0}.</value></data>
+  <data name="RemovalStageSourceItem" xml:space="preserve"><value>source Shell item creation</value></data>
+  <data name="RemovalStageSourceFolder" xml:space="preserve"><value>source parent folder resolution</value></data>
+  <data name="RemovalStageTransferSource" xml:space="preserve"><value>transfer handler binding</value></data>
+  <data name="RemovalStageRecycleBin" xml:space="preserve"><value>Recycle Bin lookup</value></data>
+  <data name="RemovalStageOperation" xml:space="preserve"><value>RecycleItem</value></data>
+  <data name="RemovalStageConfirmation" xml:space="preserve"><value>Recycle Bin confirmation</value></data>
   <data name="ProgressStagePreparingScan" xml:space="preserve"><value>Preparing scan</value></data>
   <data name="SelectedSizeLabel" xml:space="preserve"><value>Selected: {0}</value></data>
   <data name="GroupDuplicateSummary" xml:space="preserve"><value>{0:N0} Files / {1}</value></data>
