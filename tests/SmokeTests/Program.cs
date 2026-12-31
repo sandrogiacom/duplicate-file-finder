@@ -603,6 +603,8 @@ internal static class Program
     private static void TestRemoval(string root)
     {
         Console.WriteLine("Removal");
+        TestRecycleBinIdentityMatching(root);
+        TestRecycleBinLookupRetries();
         string dir = Path.Combine(root, "remove");
         Directory.CreateDirectory(dir);
 
@@ -649,8 +651,8 @@ internal static class Program
             Check(File.Exists(lockedPath), "recycle leaves a file locked without delete sharing untouched");
         }
 
-        Check(TryRestoreRecycleBinItem(recyclePath), "recycle sends accented parenthesized name to the Recycle Bin");
-        Check(TryRestoreRecycleBinItem(secondRecyclePath), "recycle sends spaced name to the Recycle Bin");
+        Check(TryRestoreRecycleBinItem(recyclePath, root), "recycle sends accented parenthesized name to the Recycle Bin");
+        Check(TryRestoreRecycleBinItem(secondRecyclePath, root), "recycle sends spaced name to the Recycle Bin");
 
         string pngBeforeReadPath = Path.Combine(dir, $"photo before read {testId}.png");
         string jpegBeforeReadPath = Path.Combine(dir, $"photo before read {testId}.jpg");
@@ -675,7 +677,7 @@ internal static class Program
                 && singleImageOutcome.FreedBytes == image.Size,
                 $"single un-read image recycle confirms {Path.GetExtension(imagePath)} and counts its bytes",
                 string.Join("; ", singleImageOutcome.Errors.Select(e => e.Message)));
-            Check(!File.Exists(imagePath) && TryRestoreRecycleBinItem(imagePath),
+            Check(!File.Exists(imagePath) && TryRestoreRecycleBinItem(imagePath, root),
                 $"single un-read {Path.GetExtension(imagePath)} image can be restored from the Recycle Bin");
         }
 
@@ -699,8 +701,9 @@ internal static class Program
             string.Join("; ", readImagesOutcome.Errors.Select(e => e.Message)));
         Check(readImagesOutcome.FreedBytes == readImageItems.Sum(item => item.Size),
             "batch image recycle counts bytes only for confirmed items");
-        Check(!File.Exists(pngAfterReadPath) && TryRestoreRecycleBinItem(pngAfterReadPath)
-            && !File.Exists(jpegAfterReadPath) && TryRestoreRecycleBinItem(jpegAfterReadPath),
+        bool pngAfterReadRestored = !File.Exists(pngAfterReadPath) && TryRestoreRecycleBinItem(pngAfterReadPath, root);
+        bool jpegAfterReadRestored = !File.Exists(jpegAfterReadPath) && TryRestoreRecycleBinItem(jpegAfterReadPath, root);
+        Check(pngAfterReadRestored && jpegAfterReadRestored,
             "PNG and JPEG recycled after reads are restorable");
 
         var readOnlyPermanentItem = new FileItem { Path = readOnlyPermanentPath, Name = "permanent-read-only.bin", Size = 300_000 };
@@ -724,80 +727,362 @@ internal static class Program
         Check(!File.Exists(directDeletePath), "permanently deleted file stays absent after the open handle closes");
     }
 
-    private static bool TryRestoreRecycleBinItem(string path)
+    private enum RecycleBinMatchStatus
     {
-        string itemName = Path.GetFileName(path);
-        Type? shellType = Type.GetTypeFromProgID("Shell.Application");
-        if (shellType is null) return false;
+        NoMatch,
+        Unique,
+        IncompleteMetadata,
+        Ambiguous
+    }
 
-        object? shell = null;
-        object? recycleBin = null;
-        object? items = null;
-        object? verbs = null;
-        object? restoreVerb = null;
-        try
+    private readonly record struct RecycleBinItemMetadata(string? DisplayName, string? DeletedFrom, string? FileName);
+
+    private readonly record struct RecycleBinMatchResult(
+        RecycleBinMatchStatus Status,
+        int Index,
+        int MatchCount,
+        int IncompleteMetadataCount,
+        int DirectoryMatchCount,
+        int FileNameMatchCount);
+
+    private enum RecycleBinAttemptStatus
+    {
+        Restored,
+        NoMatch,
+        IncompleteMetadata,
+        Ambiguous,
+        CatalogUnavailable,
+        RestoreFailed
+    }
+
+    private readonly record struct RecycleBinAttemptResult(
+        RecycleBinAttemptStatus Status,
+        int EntryCount,
+        int MatchCount,
+        int IncompleteMetadataCount,
+        int DirectoryMatchCount,
+        int FileNameMatchCount,
+        int ErrorCode);
+
+    private static void TestRecycleBinIdentityMatching(string root)
+    {
+        Console.WriteLine("Recycle Bin identity matching");
+        string targetPath = Path.Combine(root, "identity checks", "álbum (teste) 01.png");
+        string targetDirectory = Path.GetDirectoryName(Path.GetFullPath(targetPath))!;
+        string targetName = Path.GetFileName(targetPath);
+
+        RecycleBinMatchResult hiddenExtension = ResolveRecycleBinItem(targetPath,
+            [new RecycleBinItemMetadata("álbum (teste) 01", targetDirectory, targetName)]);
+        Check(hiddenExtension.Status == RecycleBinMatchStatus.Unique && hiddenExtension.Index == 0,
+            "Recycle Bin identity uses original metadata when the displayed name hides the extension");
+
+        string extendedPrefix = new string((char)92, 2) + "?" + (char)92;
+        RecycleBinMatchResult extendedPath = ResolveRecycleBinItem(targetPath,
+            [new RecycleBinItemMetadata("álbum (teste) 01", extendedPrefix + targetDirectory, targetName)]);
+        Check(extendedPath.Status == RecycleBinMatchStatus.Unique && extendedPath.Index == 0,
+            "Recycle Bin identity normalizes extended-length original folder paths");
+
+        RecycleBinMatchResult anotherFolder = ResolveRecycleBinItem(targetPath,
+            [new RecycleBinItemMetadata(targetName, Path.Combine(root, "different folder"), targetName)]);
+        Check(anotherFolder.Status == RecycleBinMatchStatus.NoMatch,
+            "Recycle Bin identity rejects the same original name from another folder");
+
+        RecycleBinMatchResult anotherExtension = ResolveRecycleBinItem(targetPath,
+            [new RecycleBinItemMetadata("álbum (teste) 01", targetDirectory, Path.ChangeExtension(targetName, ".jpg"))]);
+        Check(anotherExtension.Status == RecycleBinMatchStatus.NoMatch,
+            "Recycle Bin identity rejects a different original extension");
+
+        RecycleBinMatchResult missingFolder = ResolveRecycleBinItem(targetPath,
+            [new RecycleBinItemMetadata(targetName, null, targetName)]);
+        RecycleBinMatchResult missingName = ResolveRecycleBinItem(targetPath,
+            [new RecycleBinItemMetadata(targetName, targetDirectory, null)]);
+        Check(missingFolder.Status == RecycleBinMatchStatus.IncompleteMetadata
+            && missingName.Status == RecycleBinMatchStatus.IncompleteMetadata,
+            "Recycle Bin identity rejects incomplete original-path metadata");
+
+        RecycleBinItemMetadata matchingEntry = new("álbum (teste) 01", targetDirectory, targetName);
+        RecycleBinMatchResult ambiguous = ResolveRecycleBinItem(targetPath, [matchingEntry, matchingEntry]);
+        Check(ambiguous.Status == RecycleBinMatchStatus.Ambiguous && ambiguous.MatchCount == 2,
+            "Recycle Bin identity rejects ambiguous exact matches");
+    }
+
+    private static void TestRecycleBinLookupRetries()
+    {
+        Console.WriteLine("Recycle Bin lookup retries");
+        int delayedAttempts = 0;
+        int delayedRestoreRequests = 0;
+        int delayedWaits = 0;
+        RecycleBinAttemptResult delayedResult = QueryRecycleBinUntilDecision(() =>
         {
-            shell = Activator.CreateInstance(shellType);
-            if (shell is null) return false;
+            delayedAttempts++;
+            if (delayedAttempts == 1)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.NoMatch, 2, 0, 0, 0, 0, 0);
+            if (delayedAttempts == 2)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.IncompleteMetadata, 2, 0, 1, 0, 0, 0);
 
-            dynamic shellAutomation = shell;
-            recycleBin = shellAutomation.Namespace(10);
-            if (recycleBin is null) return false;
+            delayedRestoreRequests++;
+            return new RecycleBinAttemptResult(RecycleBinAttemptStatus.Restored, 2, 1, 0, 1, 1, 0);
+        }, 5, () => delayedWaits++);
+        Check(delayedResult.Status == RecycleBinAttemptStatus.Restored
+            && delayedAttempts == 3 && delayedWaits == 2 && delayedRestoreRequests == 1,
+            "Recycle Bin lookup finds a delayed item and requests restoration once");
 
-            dynamic recycleFolder = recycleBin;
-            items = recycleFolder.Items();
-            if (items is null) return false;
-            dynamic recycleItems = items;
-            int itemCount = (int)recycleItems.Count;
+        int expiredAttempts = 0;
+        int expiredRestoreRequests = 0;
+        int expiredWaits = 0;
+        RecycleBinAttemptResult expiredResult = QueryRecycleBinUntilDecision(() =>
+        {
+            expiredAttempts++;
+            return new RecycleBinAttemptResult(RecycleBinAttemptStatus.NoMatch, 2, 0, 0, 0, 0, 0);
+        }, 4, () => expiredWaits++);
+        Check(expiredResult.Status == RecycleBinAttemptStatus.NoMatch
+            && expiredAttempts == 4 && expiredWaits == 3 && expiredRestoreRequests == 0,
+            "Recycle Bin lookup expires after a bounded number of attempts without restoring");
 
-            for (int i = 0; i < itemCount; i++)
+        int failedRestoreAttempts = 0;
+        int failedRestoreRequests = 0;
+        int failedRestoreWaits = 0;
+        RecycleBinAttemptResult failedRestoreResult = QueryRecycleBinUntilDecision(() =>
+        {
+            failedRestoreAttempts++;
+            failedRestoreRequests++;
+            return new RecycleBinAttemptResult(RecycleBinAttemptStatus.RestoreFailed, 2, 1, 0, 1, 1, unchecked((int)0x80004005));
+        }, 5, () => failedRestoreWaits++);
+        Check(failedRestoreResult.Status == RecycleBinAttemptStatus.RestoreFailed
+            && failedRestoreAttempts == 1 && failedRestoreRequests == 1 && failedRestoreWaits == 0,
+            "Recycle Bin lookup does not retry after its single restore request fails");
+    }
+
+    private static RecycleBinMatchResult ResolveRecycleBinItem(
+        string expectedPath,
+        IReadOnlyList<RecycleBinItemMetadata> entries)
+    {
+        string fullExpectedPath = Path.GetFullPath(expectedPath);
+        string? expectedDirectory = Path.GetDirectoryName(fullExpectedPath);
+        string expectedFileName = Path.GetFileName(fullExpectedPath);
+        if (!TryNormalizeRecycleBinDirectory(expectedDirectory, out string normalizedExpectedDirectory))
+            return new RecycleBinMatchResult(RecycleBinMatchStatus.IncompleteMetadata, -1, 0, entries.Count, 0, 0);
+
+        int matchIndex = -1;
+        int matchCount = 0;
+        int incompleteMetadataCount = 0;
+        int directoryMatchCount = 0;
+        int fileNameMatchCount = 0;
+        for (int index = 0; index < entries.Count; index++)
+        {
+            RecycleBinItemMetadata entry = entries[index];
+            if (!TryNormalizeRecycleBinDirectory(entry.DeletedFrom, out string deletedFrom)
+                || string.IsNullOrWhiteSpace(entry.FileName))
             {
-                object? item = recycleItems.Item(i);
-                if (item is null) continue;
-
-                try
-                {
-                    dynamic recycleItem = item;
-                    string? name = recycleItem.Name as string;
-                    if (!string.Equals(name, itemName, StringComparison.OrdinalIgnoreCase)) continue;
-
-                    verbs = recycleItem.Verbs();
-                    if (verbs is null) return false;
-                    dynamic itemVerbs = verbs;
-                    if ((int)itemVerbs.Count == 0) return false;
-                    restoreVerb = itemVerbs.Item(0);
-                    if (restoreVerb is null) return false;
-                    dynamic firstVerb = restoreVerb;
-                    firstVerb.DoIt();
-                    for (int attempt = 0; attempt < 20 && !File.Exists(path); attempt++) Thread.Sleep(50);
-                    return File.Exists(path);
-                }
-                finally
-                {
-                    ReleaseComObject(restoreVerb);
-                    restoreVerb = null;
-                    ReleaseComObject(verbs);
-                    verbs = null;
-                    ReleaseComObject(item);
-                }
+                incompleteMetadataCount++;
+                continue;
             }
 
-            Console.WriteLine($"Recycle Bin verification found no matching item among {itemCount} entries.");
+            bool directoryMatches = string.Equals(deletedFrom, normalizedExpectedDirectory, StringComparison.OrdinalIgnoreCase);
+            bool fileNameMatches = string.Equals(entry.FileName, expectedFileName, StringComparison.OrdinalIgnoreCase);
+            if (directoryMatches) directoryMatchCount++;
+            if (fileNameMatches) fileNameMatchCount++;
+            if (!directoryMatches || !fileNameMatches) continue;
+
+            matchIndex = index;
+            matchCount++;
+        }
+
+        if (matchCount > 1)
+            return new RecycleBinMatchResult(RecycleBinMatchStatus.Ambiguous, -1, matchCount, incompleteMetadataCount, directoryMatchCount, fileNameMatchCount);
+        if (incompleteMetadataCount > 0)
+            return new RecycleBinMatchResult(RecycleBinMatchStatus.IncompleteMetadata, -1, matchCount, incompleteMetadataCount, directoryMatchCount, fileNameMatchCount);
+        if (matchCount == 0)
+            return new RecycleBinMatchResult(RecycleBinMatchStatus.NoMatch, -1, 0, 0, directoryMatchCount, fileNameMatchCount);
+        return new RecycleBinMatchResult(RecycleBinMatchStatus.Unique, matchIndex, 1, 0, directoryMatchCount, fileNameMatchCount);
+    }
+
+    private static bool TryNormalizeRecycleBinDirectory(string? path, out string normalizedPath)
+    {
+        normalizedPath = string.Empty;
+        if (string.IsNullOrWhiteSpace(path)) return false;
+
+        try
+        {
+            string pathWithoutExtendedPrefix = path;
+            char directorySeparator = (char)92;
+            string extendedPrefix = new string(directorySeparator, 2) + "?" + directorySeparator;
+            string extendedUncPrefix = extendedPrefix + "UNC" + directorySeparator;
+            if (path.StartsWith(extendedUncPrefix, StringComparison.OrdinalIgnoreCase))
+                pathWithoutExtendedPrefix = new string(directorySeparator, 2) + path[extendedUncPrefix.Length..];
+            else if (path.StartsWith(extendedPrefix, StringComparison.OrdinalIgnoreCase))
+                pathWithoutExtendedPrefix = path[extendedPrefix.Length..];
+
+            if (!Path.IsPathFullyQualified(pathWithoutExtendedPrefix)) return false;
+            normalizedPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(pathWithoutExtendedPrefix));
+            return true;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
             return false;
+        }
+    }
+
+    private static bool TryRestoreRecycleBinItem(string path, string testRoot)
+    {
+        if (File.Exists(path) || Directory.Exists(path)) return false;
+
+        string fullPath;
+        try
+        {
+            fullPath = Path.GetFullPath(path);
+            string fullTestRoot = Path.GetFullPath(testRoot);
+            string relativePath = Path.GetRelativePath(fullTestRoot, fullPath);
+            if (Path.IsPathRooted(relativePath)
+                || string.Equals(relativePath, ".", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(relativePath, "..", StringComparison.OrdinalIgnoreCase)
+                || relativePath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                || relativePath.StartsWith($"..{Path.AltDirectorySeparatorChar}", StringComparison.Ordinal))
+            {
+                Console.WriteLine("Recycle Bin verification failed (stage=target reason=outside-test-root).");
+                return false;
+            }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Recycle Bin verification failed ({ex.GetType().Name}).");
+            Console.WriteLine($"Recycle Bin verification failed (stage=target code=0x{unchecked((uint)ex.HResult):X8}).");
             return false;
+        }
+
+        const int lookupAttempts = 10;
+        const int lookupDelayMilliseconds = 100;
+        RecycleBinAttemptResult result = QueryRecycleBinUntilDecision(
+            () => TryRestoreRecycleBinItemOnce(fullPath),
+            lookupAttempts,
+            () => Thread.Sleep(lookupDelayMilliseconds));
+        if (result.Status == RecycleBinAttemptStatus.Restored) return true;
+
+        WriteRecycleBinFailure(result);
+        return false;
+    }
+
+    private static RecycleBinAttemptResult QueryRecycleBinUntilDecision(
+        Func<RecycleBinAttemptResult> query,
+        int maxAttempts,
+        Action? waitBeforeRetry)
+    {
+        if (maxAttempts <= 0) throw new ArgumentOutOfRangeException(nameof(maxAttempts));
+
+        RecycleBinAttemptResult result = new(RecycleBinAttemptStatus.NoMatch, 0, 0, 0, 0, 0, 0);
+        for (int attempt = 0; attempt < maxAttempts; attempt++)
+        {
+            result = query();
+            if (result.Status != RecycleBinAttemptStatus.NoMatch
+                && result.Status != RecycleBinAttemptStatus.IncompleteMetadata) return result;
+
+            if (attempt + 1 < maxAttempts) waitBeforeRetry?.Invoke();
+        }
+
+        return result;
+    }
+
+    private static RecycleBinAttemptResult TryRestoreRecycleBinItemOnce(string path)
+    {
+        object? shell = null;
+        object? recycleBin = null;
+        object? items = null;
+        var shellItems = new List<object?>();
+        int entryCount = 0;
+        int matchCount = 0;
+        int incompleteMetadataCount = 0;
+        int directoryMatchCount = 0;
+        int fileNameMatchCount = 0;
+        bool restoreAttempted = false;
+        try
+        {
+            Type? shellType = Type.GetTypeFromProgID("Shell.Application");
+            if (shellType is null)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.CatalogUnavailable, 0, 0, 0, 0, 0, 0);
+
+            shell = Activator.CreateInstance(shellType);
+            if (shell is null)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.CatalogUnavailable, 0, 0, 0, 0, 0, 0);
+
+            dynamic shellAutomation = shell;
+            recycleBin = shellAutomation.Namespace(10);
+            if (recycleBin is null)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.CatalogUnavailable, 0, 0, 0, 0, 0, 0);
+
+            dynamic recycleFolder = recycleBin;
+            items = recycleFolder.Items();
+            if (items is null)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.CatalogUnavailable, 0, 0, 0, 0, 0, 0);
+
+            dynamic recycleItems = items;
+            entryCount = (int)recycleItems.Count;
+            var metadata = new List<RecycleBinItemMetadata>(entryCount);
+            for (int index = 0; index < entryCount; index++)
+            {
+                object? item = recycleItems.Item(index);
+                shellItems.Add(item);
+                if (item is null)
+                {
+                    metadata.Add(new RecycleBinItemMetadata(null, null, null));
+                    continue;
+                }
+
+                dynamic shellItem = item;
+                string? displayName = shellItem.Name as string;
+                string? deletedFrom = shellItem.ExtendedProperty("System.Recycle.DeletedFrom") as string;
+                string? originalFileName = shellItem.ExtendedProperty("System.FileName") as string;
+                metadata.Add(new RecycleBinItemMetadata(displayName, deletedFrom, originalFileName));
+            }
+
+            RecycleBinMatchResult match = ResolveRecycleBinItem(path, metadata);
+            matchCount = match.MatchCount;
+            incompleteMetadataCount = match.IncompleteMetadataCount;
+            directoryMatchCount = match.DirectoryMatchCount;
+            fileNameMatchCount = match.FileNameMatchCount;
+            if (match.Status == RecycleBinMatchStatus.Ambiguous)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.Ambiguous, entryCount, matchCount, incompleteMetadataCount, directoryMatchCount, fileNameMatchCount, 0);
+            if (match.Status == RecycleBinMatchStatus.IncompleteMetadata)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.IncompleteMetadata, entryCount, matchCount, incompleteMetadataCount, directoryMatchCount, fileNameMatchCount, 0);
+            if (match.Status == RecycleBinMatchStatus.NoMatch)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.NoMatch, entryCount, 0, 0, directoryMatchCount, fileNameMatchCount, 0);
+            if (match.Index < 0 || match.Index >= shellItems.Count || shellItems[match.Index] is not { } matchingItem)
+                return new RecycleBinAttemptResult(RecycleBinAttemptStatus.CatalogUnavailable, entryCount, matchCount, incompleteMetadataCount, directoryMatchCount, fileNameMatchCount, 0);
+
+            dynamic recycleItem = matchingItem;
+            restoreAttempted = true;
+            recycleItem.InvokeVerb("undelete");
+            for (int attempt = 0; attempt < 20 && !File.Exists(path); attempt++) Thread.Sleep(50);
+            return File.Exists(path)
+                ? new RecycleBinAttemptResult(RecycleBinAttemptStatus.Restored, entryCount, matchCount, incompleteMetadataCount, directoryMatchCount, fileNameMatchCount, 0)
+                : new RecycleBinAttemptResult(RecycleBinAttemptStatus.RestoreFailed, entryCount, matchCount, incompleteMetadataCount, directoryMatchCount, fileNameMatchCount, 0);
+        }
+        catch (Exception ex)
+        {
+            RecycleBinAttemptStatus status = restoreAttempted
+                ? File.Exists(path) ? RecycleBinAttemptStatus.Restored : RecycleBinAttemptStatus.RestoreFailed
+                : RecycleBinAttemptStatus.CatalogUnavailable;
+            return new RecycleBinAttemptResult(status, entryCount, matchCount, incompleteMetadataCount, directoryMatchCount, fileNameMatchCount, ex.HResult);
         }
         finally
         {
-            ReleaseComObject(restoreVerb);
-            ReleaseComObject(verbs);
+            foreach (object? item in shellItems) ReleaseComObject(item);
             ReleaseComObject(items);
             ReleaseComObject(recycleBin);
             ReleaseComObject(shell);
         }
+    }
+
+    private static void WriteRecycleBinFailure(RecycleBinAttemptResult result)
+    {
+        string diagnostic = result.Status switch
+        {
+            RecycleBinAttemptStatus.NoMatch => $"stage=match reason=not-found entries={result.EntryCount} matches={result.MatchCount} folderMatches={result.DirectoryMatchCount} nameMatches={result.FileNameMatchCount}",
+            RecycleBinAttemptStatus.IncompleteMetadata => $"stage=metadata reason=missing entries={result.EntryCount} matches={result.MatchCount} incomplete={result.IncompleteMetadataCount} folderMatches={result.DirectoryMatchCount} nameMatches={result.FileNameMatchCount}",
+            RecycleBinAttemptStatus.Ambiguous => $"stage=match reason=ambiguous entries={result.EntryCount} matches={result.MatchCount} folderMatches={result.DirectoryMatchCount} nameMatches={result.FileNameMatchCount}",
+            RecycleBinAttemptStatus.CatalogUnavailable => $"stage=catalog code=0x{unchecked((uint)result.ErrorCode):X8}",
+            RecycleBinAttemptStatus.RestoreFailed => $"stage=restore code=0x{unchecked((uint)result.ErrorCode):X8}",
+            _ => "stage=unknown"
+        };
+        Console.WriteLine($"Recycle Bin verification failed ({diagnostic}).");
     }
 
     private static void ReleaseComObject(object? value)
@@ -842,7 +1127,7 @@ internal static class Program
                 Check(acceptDialogs.Confirmations.Count == 1,
                     $"{method} acceptance asks for confirmation with legacy setting {legacySetting}");
                 bool acceptedRemoval = method == RemovalMethod.RecycleBin
-                    ? TryRestoreRecycleBinItem(acceptedPath)
+                    ? TryRestoreRecycleBinItem(acceptedPath, root)
                     : !File.Exists(acceptedPath);
                 Check(acceptedRemoval, $"{method} acceptance processes the file with legacy setting {legacySetting}");
             }
@@ -863,7 +1148,7 @@ internal static class Program
         Check(reentrantDialogs.Confirmations.Count == 1, "individual removal blocks reentrant removal during confirmation");
         Check(File.Exists(secondaryPath), "reentrant individual removal leaves the second file untouched");
         Check(!File.Exists(primaryPath), "confirmed outer individual removal processes its file");
-        Check(TryRestoreRecycleBinItem(primaryPath), "reentrant confirmation sends the captured file to the Recycle Bin");
+        Check(TryRestoreRecycleBinItem(primaryPath, root), "reentrant confirmation sends the captured file to the Recycle Bin");
     }
 
     private static void TestBatchRemovalConfirmations(string root)
@@ -962,7 +1247,7 @@ internal static class Program
                     $"{method} acceptance removes only the captured selection with legacy setting {legacySetting}");
                 if (method == RemovalMethod.RecycleBin)
                 {
-                    Check(TryRestoreRecycleBinItem(selectedAtConfirmation.Path),
+                    Check(TryRestoreRecycleBinItem(selectedAtConfirmation.Path, root),
                         $"{method} batch acceptance sends the selected file to the Recycle Bin with legacy setting {legacySetting}");
                 }
                 Check(acceptSession.Groups.SelectMany(g => g.Files).Count() == 2,
