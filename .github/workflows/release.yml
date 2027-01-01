@@ -307,6 +307,15 @@ jobs:
             throw "Local tag '$env:RELEASE_TAG' already exists or could not be checked."
           }
 
+          git config --local user.name "github-actions[bot]"
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Could not configure the release tag committer name.'
+          }
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Could not configure the release tag committer email.'
+          }
+
           git tag --annotate $env:RELEASE_TAG --message "Release $env:RELEASE_TAG" $releaseCommit
           if ($LASTEXITCODE -ne 0) {
             throw 'Could not create the local annotated release tag.'
