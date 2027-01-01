@@ -14,7 +14,7 @@
 #define MyAppName "Duplicate File Finder"
 #define MyAppPublisher "Duplicate File Finder"
 #define MyAppExeName "DuplicateFileFinder.exe"
-#define MyAppURL "https://github.com/sandrogiacom/DuplicateFileFinder"
+#define MyAppURL "https://github.com/sandrogiacom/duplicate-file-finder"
 #define MyAppId "{{196A75F7-0D37-41A3-82AB-18136C58D363}"
 
 [Setup]

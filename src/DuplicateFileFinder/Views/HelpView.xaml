@@ -206,7 +206,7 @@
                             <TextBlock Style="{StaticResource HelpText}"><Run Text="{Binding VersionLabel, Mode=OneWay}"/><Run Text="{Binding [HelpAboutDescription], Source={StaticResource Localization}, Mode=OneWay}"/></TextBlock>
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" Margin="18,0,0,0"
-                                Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/sandrogiacom/DuplicateFileFinder">
+                                Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/sandrogiacom/duplicate-file-finder">
                             <StackPanel Orientation="Horizontal">
                                 <controls:Icon Geometry="{StaticResource IcoBoxArrowUpRight}" Width="14" Height="14" VerticalAlignment="Center"/>
                                 <TextBlock Text="{Binding [ViewOnGitHub], Source={StaticResource Localization}}" Margin="7,0,0,0" VerticalAlignment="Center"/>

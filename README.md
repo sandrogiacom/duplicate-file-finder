@@ -1,6 +1,6 @@
 # Duplicate File Finder
 
-A Windows desktop app (WPF, .NET 10) to find and remove **duplicate files**, **similar photos** and **similar videos**. Its six pages are Home, Duplicate Files, Similar Photos, Similar Videos, Settings and Help. The project is available at the [official GitHub repository](https://github.com/sandrogiacom/DuplicateFileFinder).
+A Windows desktop app (WPF, .NET 10) to find and remove **duplicate files**, **similar photos** and **similar videos**. Its six pages are Home, Duplicate Files, Similar Photos, Similar Videos, Settings and Help. The project is available at the [official GitHub repository](https://github.com/sandrogiacom/duplicate-file-finder).
 
 Everything runs locally on your PC. The app never uploads file names or contents. The interface is available in English (United States) and Portuguese (Brazil).
 

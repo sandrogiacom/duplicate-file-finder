@@ -4,7 +4,7 @@
 
 Please do not include sensitive vulnerability details in public issues or discussions.
 
-The public [GitHub Security Advisories page](https://github.com/sandrogiacom/DuplicateFileFinder/security/advisories) was checked on 2026-12-27. It shows no published advisories, and its public view does not confirm whether private vulnerability reporting is enabled. Therefore, private reporting through GitHub is not confirmed as available. A maintainer must verify that the feature is enabled and update this policy before it is presented as a reporting channel. Until then, no private reporting channel is confirmed for this project. No supported versions or response-time commitments are stated.
+The public [GitHub Security Advisories page](https://github.com/sandrogiacom/duplicate-file-finder/security/advisories) was checked on 2026-12-27. It shows no published advisories, and its public view does not confirm whether private vulnerability reporting is enabled. Therefore, private reporting through GitHub is not confirmed as available. A maintainer must verify that the feature is enabled and update this policy before it is presented as a reporting channel. Until then, no private reporting channel is confirmed for this project. No supported versions or response-time commitments are stated.
 
 ## Privacy and data handling
 
