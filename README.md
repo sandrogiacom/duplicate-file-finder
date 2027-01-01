@@ -64,6 +64,7 @@ Everything runs locally on your PC. The app never uploads file names or contents
 
 - Windows 10 or 11 (x64).
 - To build: .NET 10 SDK (the project targets `net10.0-windows` with WPF; there are **no NuGet dependencies**).
+- To build the installer: Inno Setup 6 or later (`winget install JRSoftware.InnoSetup`).
 - To run the pre-built executable: the .NET 10 Desktop Runtime, or use the self-contained build described below.
 - Optional, for Similar Videos only: FFmpeg (`ffmpeg.exe` and `ffprobe.exe` on the `PATH` or configured in Settings).
 
@@ -86,6 +87,19 @@ The Debug/Release output is `src\DuplicateFileFinder\bin\<Configuration>\net10.0
 dotnet publish src\DuplicateFileFinder\DuplicateFileFinder.csproj -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist\DuplicateFileFinder-win-x64
 ```
+
+### Build the Windows installer
+
+The installer (Inno Setup) bundles the self-contained single-file executable, so the target PC does not need the .NET runtime:
+
+```powershell
+# Builds dist\DuplicateFileFinder-Setup-v<version>-win-x64.exe
+powershell -ExecutionPolicy Bypass -File tools\build-installer.ps1
+```
+
+The script reads the version from `src\DuplicateFileFinder\DuplicateFileFinder.csproj`, publishes the executable when no `-PublishedExecutable` is given, and compiles `installer\DuplicateFileFinder.iss`. Pass `-Version x.y.z`, `-PublishedExecutable <path>`, `-OutputDirectory <folder>` or `-IsccPath <path>` to override the defaults.
+
+The installer creates Start Menu and optional Desktop shortcuts, registers an uninstaller in Windows "Installed apps", and asks on uninstall whether to remove the saved settings and logs (`%LocalAppData%\DuplicateFileFinder`). By default it installs per user in `%LocalAppData%\Programs\Duplicate File Finder` without administrator rights; when run by an administrator, the setup dialog also offers installing for all users. It is not code-signed, so Windows SmartScreen may show a warning. Every GitHub Release published by the Release workflow attaches the installer alongside the portable executable.
 
 ## Tests and sample data
 
